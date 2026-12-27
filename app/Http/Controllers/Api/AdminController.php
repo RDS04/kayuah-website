@@ -104,7 +104,7 @@ class AdminController extends Controller
     public function users(Request $request): JsonResponse
     {
         $query = User::query()
-            ->withCount('activities')
+            ->withCount(['activities', 'followers', 'following'])
             ->withSum('activities as activities_sum_distance_meters', 'distance_meters')
             ->withSum('activities', 'calories');
 

@@ -21,6 +21,86 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    public function showAdminLogin(): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return redirect()->route(Auth::user()->isAdmin() ? 'admin.dashboard' : 'home');
+        }
+
+        return view('auth.admin-login');
+    }
+
+    public function adminLogin(Request $request): RedirectResponse
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ], [
+            'email.required' => 'Email admin wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
+        ]);
+
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            return back()
+                ->withErrors(['email' => 'Email atau kata sandi admin salah.'])
+                ->onlyInput('email');
+        }
+
+        if (! Auth::user()->isAdmin()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors(['email' => 'Akun ini bukan admin. Silakan masuk lewat halaman login pengguna.'])
+                ->onlyInput('email');
+        }
+
+        $request->session()->regenerate();
+        $this->issueApiToken($request);
+
+        return redirect()->intended(route('admin.dashboard'));
+    }
+
+    public function showAdminRegister(): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return redirect()->route(Auth::user()->isAdmin() ? 'admin.dashboard' : 'home');
+        }
+
+        return view('auth.admin-register');
+    }
+
+    public function adminRegister(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'terms' => ['accepted'],
+        ], [
+            'name.required' => 'Nama wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Ulangan kata sandi tidak sama.',
+            'terms.accepted' => 'Kamu harus menyetujui syarat dan ketentuan.',
+        ]);
+
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'role' => 'admin',
+        ]);
+
+        return redirect()->route('login')
+            ->with('status', 'Pendaftaran admin berhasil. Silakan masuk menggunakan form login.');
+    }
+
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([

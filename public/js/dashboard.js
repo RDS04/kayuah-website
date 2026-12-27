@@ -40,7 +40,64 @@
     });
   }
 
-  /* ---------- Navigasi sidebar ---------- */
+  /* ---------- Navigasi & Drawer Sidebar Responsif ---------- */
+  var shell = $('app-shell');
+  var sidebar = $('sidebar-drawer');
+  var backdrop = $('sidebar-backdrop');
+  var openBtn = $('sidebar-open');
+  var closeBtn = $('sidebar-close');
+  var collapseBtn = $('sidebar-collapse');
+  var mainEl = $('main-content');
+  var mobileMq = window.matchMedia('(max-width: 820px)');
+
+  if (localStorage.getItem('kayuah_sidebar_collapsed') === '1' && !mobileMq.matches) {
+    shell.classList.add('is-collapsed');
+    collapseBtn.setAttribute('aria-pressed', 'true');
+  }
+
+  collapseBtn.addEventListener('click', function () {
+    var collapsed = shell.classList.toggle('is-collapsed');
+    collapseBtn.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+    localStorage.setItem('kayuah_sidebar_collapsed', collapsed ? '1' : '0');
+  });
+
+  function openMobileDrawer() {
+    if (!mobileMq.matches) return;
+    sidebar.classList.add('open');
+    backdrop.classList.add('open');
+    sidebar.setAttribute('role', 'dialog');
+    sidebar.setAttribute('aria-modal', 'true');
+    openBtn.setAttribute('aria-expanded', 'true');
+    mainEl.inert = true;
+    closeBtn.focus();
+  }
+
+  function closeMobileDrawer(restoreFocus) {
+    if (!sidebar.classList.contains('open')) return;
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('open');
+    sidebar.removeAttribute('role');
+    sidebar.removeAttribute('aria-modal');
+    openBtn.setAttribute('aria-expanded', 'false');
+    mainEl.inert = false;
+    if (restoreFocus) openBtn.focus();
+  }
+
+  function syncViewportMode() {
+    if (!mobileMq.matches) {
+      closeMobileDrawer(false);
+    }
+  }
+  if (mobileMq.addEventListener) mobileMq.addEventListener('change', syncViewportMode);
+  else mobileMq.addListener(syncViewportMode);
+
+  openBtn.addEventListener('click', openMobileDrawer);
+  closeBtn.addEventListener('click', function () { closeMobileDrawer(true); });
+  backdrop.addEventListener('click', function () { closeMobileDrawer(true); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sidebar.classList.contains('open')) closeMobileDrawer(true);
+  });
+
   var titles = { ringkasan: 'Ringkasan', aktivitas: 'Aktivitas', pengguna: 'Pengguna',
                  peta: 'Peta / Rute', api: 'API', pengaturan: 'Pengaturan' };
   document.querySelectorAll('.nav-item[data-section]').forEach(function (btn) {
@@ -54,6 +111,7 @@
       $('filters').style.display = (name === 'api' || name === 'pengaturan') ? 'none' : '';
       if (name === 'peta') loadMap();
       if (name === 'pengguna') loadUsers();
+      if (mobileMq.matches) closeMobileDrawer(false);
     });
   });
 
@@ -172,7 +230,9 @@
           '<div class="mail">' + esc(u.email) + '</div>' +
           '<div class="nums"><span><b>' + num(u.activities_count) + '</b><br>aktivitas</span>' +
           '<span><b>' + km(u.activities_sum_distance_km) + ' km</b><br>jarak</span>' +
-          '<span><b>' + num(u.activities_sum_calories) + '</b><br>kkal</span></div></div>';
+          '<span><b>' + num(u.activities_sum_calories) + '</b><br>kkal</span>' +
+          '<span><b>' + num(u.following_count) + '</b><br>mengikuti</span>' +
+          '<span><b>' + num(u.followers_count) + '</b><br>pengikut</span></div></div>';
       }).join('') : '<div class="loading">Tidak ada pengguna yang cocok.</div>';
     });
   }

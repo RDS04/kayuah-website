@@ -22,7 +22,7 @@
         <div class="auth-card">
             @include('partials.logo')
             <h2>Masuk</h2>
-            <p class="sub">Masuk sebagai admin untuk membuka dashboard rekap.</p>
+            <p class="sub">Masuk sebagai admin atau pengguna KAYUAH.</p>
 
             @if (session('status'))<div class="alert">{{ session('status') }}</div>@endif
 
@@ -58,6 +58,9 @@
             ])
             <p style="text-align:center;margin:1.1rem 0 0">
                 Belum punya akun? <a href="{{ route('register') }}">Daftar</a>
+            </p>
+            <p style="text-align:center;margin:.55rem 0 0;font-size:.88rem">
+                <a href="{{ route('admin.login') }}">Masuk sebagai Admin →</a>
             </p>
             <div class="replay">
                 <button type="button" id="replay-splash">↻ Putar ulang animasi loading</button>

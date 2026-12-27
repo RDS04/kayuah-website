@@ -5,33 +5,101 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
-<div class="shell">
-    <aside class="sidebar">
-        @include('partials.logo')
-        <button class="nav-item active" data-section="ringkasan">▦ Ringkasan</button>
-        <button class="nav-item" data-section="aktivitas">≣ Aktivitas</button>
-        <button class="nav-item" data-section="pengguna">◎ Pengguna</button>
-        <button class="nav-item" data-section="peta">⌖ Peta / Rute</button>
-        <button class="nav-item" data-section="api">&lt;/&gt; API</button>
-        <button class="nav-item" data-section="pengaturan">⚙ Pengaturan</button>
-        <div class="spacer"></div>
-        <div class="api-status" id="api-status">
-            <span class="dot"></span>
-            <span><b id="api-status-text">Memeriksa API…</b><br><code>{{ url('/api') }}</code></span>
+<div class="shell" id="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar-drawer" aria-label="Navigasi utama">
+        <div class="sidebar-head">
+            @include('partials.logo')
+            <button class="icon-btn sidebar-collapse" id="sidebar-collapse" type="button"
+                    aria-label="Perkecil atau perluas sidebar" aria-pressed="false" title="Perkecil sidebar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6"/>
+                </svg>
+            </button>
+            <button class="icon-btn sidebar-close" id="sidebar-close" type="button" aria-label="Tutup menu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
         </div>
+
+        <div class="sidebar-group" aria-hidden="true">Menu Utama</div>
+        <nav class="sidebar-nav" aria-label="Menu dashboard">
+            <button class="nav-item active" data-section="ringkasan" title="Ringkasan">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+                <span class="nav-label">Ringkasan</span>
+            </button>
+            <button class="nav-item" data-section="aktivitas" title="Aktivitas">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </svg>
+                <span class="nav-label">Aktivitas</span>
+            </button>
+            <button class="nav-item" data-section="pengguna" title="Pengguna">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span class="nav-label">Pengguna</span>
+            </button>
+            <button class="nav-item" data-section="peta" title="Peta / Rute">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+                    <line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>
+                </svg>
+                <span class="nav-label">Peta / Rute</span>
+            </button>
+            <button class="nav-item" data-section="api" title="API">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                </svg>
+                <span class="nav-label">API</span>
+            </button>
+            <button class="nav-item" data-section="pengaturan" title="Pengaturan">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                <span class="nav-label">Pengaturan</span>
+            </button>
+        </nav>
+
+        <div class="spacer"></div>
+
+        <div class="api-status" id="api-status" title="{{ url('/api') }}">
+            <span class="dot"></span>
+            <span class="api-meta"><b id="api-status-text">Memeriksa API…</b><br><code>{{ url('/api') }}</code></span>
+        </div>
+
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button class="nav-item" type="submit">⎋ Keluar</button>
+            <button class="nav-item nav-logout" type="submit" title="Keluar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                <span class="nav-label">Keluar</span>
+            </button>
         </form>
     </aside>
 
-    <main class="main">
+    <main class="main" id="main-content">
         <div class="topbar">
-            <div>
-                <h1 id="page-title">Ringkasan</h1>
-                <div class="who">Rekap semua aktivitas pengguna KAYUAH · data contoh pratinjau dari seeder</div>
+            <div class="topbar-left">
+                <button class="icon-btn menu-toggle" id="sidebar-open" type="button"
+                        aria-label="Buka menu" aria-expanded="false" aria-controls="sidebar-drawer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+                <div>
+                    <h1 id="page-title">Ringkasan</h1>
+                    <div class="who">Rekap semua aktivitas pengguna KAYUAH · data contoh pratinjau dari seeder</div>
+                </div>
             </div>
-            <div class="who">{{ auth()->user()->name }} · {{ auth()->user()->email }} · <span class="badge">admin</span></div>
+            <div class="who topbar-user">{{ auth()->user()->name }} · {{ auth()->user()->email }} · <span class="badge">admin</span></div>
         </div>
 
         <div class="filters" id="filters">

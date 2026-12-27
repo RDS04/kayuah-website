@@ -4,13 +4,19 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
 use Illuminate\Support\Facades\Route;
 
-// Splash animasi KAYUAH + login
+// Splash animasi KAYUAH + login user biasa
 Route::get('/', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/auth/google', [AuthController::class, 'googleLogin'])->name('auth.google');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Login & registrasi khusus admin
+Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])->name('admin.login');
+Route::post('/admin/login', [AuthController::class, 'adminLogin'])->name('admin.login.post');
+Route::get('/admin/register', [AuthController::class, 'showAdminRegister'])->name('admin.register');
+Route::post('/admin/register', [AuthController::class, 'adminRegister'])->name('admin.register.post');
 
 // Lupa kata sandi: UI saja untuk saat ini (pengiriman email belum diaktifkan).
 Route::get('/lupa-kata-sandi', fn () => view('auth.forgot'))->name('password.request');
