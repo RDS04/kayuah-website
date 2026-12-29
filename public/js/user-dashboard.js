@@ -1,0 +1,270 @@
+(function () {
+  var API = window.KAYUAH_USER.apiBase;
+  var TOKEN = window.KAYUAH_USER.apiToken;
+  var labels = { sepeda: 'Sepeda', lari: 'Lari', jalan: 'Jalan', motor: 'Motor', mobil: 'Mobil' };
+  var allActivities = [];
+  var map = null, mapLayer = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(n) { return Number(n || 0).toLocaleString('id-ID'); }
+  function km(n) { return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 }); }
+  function dur(sec) {
+    sec = Number(sec || 0);
+    var h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+    return h > 0 ? h + 'j ' + m + 'm' : m + 'm';
+  }
+  function dt(iso) {
+    return new Date(iso).toLocaleString('id-ID', {
+      day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+  }
+  function api(path) {
+    return fetch(API + path, {
+      headers: { 'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/json' }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('API ' + r.status);
+      return r.json();
+    });
+  }
+
+  /* ---------- Sidebar & Mobile Drawer ---------- */
+  var shell = $('app-shell');
+  var sidebar = $('sidebar-drawer');
+  var backdrop = $('sidebar-backdrop');
+  var openBtn = $('sidebar-open');
+  var closeBtn = $('sidebar-close');
+  var collapseBtn = $('sidebar-collapse');
+  var mainEl = $('main-content');
+  var mobileMq = window.matchMedia('(max-width: 820px)');
+
+  if (localStorage.getItem('kayuah_user_sidebar_collapsed') === '1' && !mobileMq.matches) {
+    shell.classList.add('is-collapsed');
+    collapseBtn.setAttribute('aria-pressed', 'true');
+  }
+  collapseBtn.addEventListener('click', function () {
+    var collapsed = shell.classList.toggle('is-collapsed');
+    collapseBtn.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+    localStorage.setItem('kayuah_user_sidebar_collapsed', collapsed ? '1' : '0');
+  });
+
+  function openMobileDrawer() {
+    if (!mobileMq.matches) return;
+    sidebar.classList.add('open');
+    backdrop.classList.add('open');
+    sidebar.setAttribute('role', 'dialog');
+    sidebar.setAttribute('aria-modal', 'true');
+    openBtn.setAttribute('aria-expanded', 'true');
+    mainEl.inert = true;
+    closeBtn.focus();
+  }
+  function closeMobileDrawer(restoreFocus) {
+    if (!sidebar.classList.contains('open')) return;
+    sidebar.classList.remove('open');
+    backdrop.classList.remove('open');
+    sidebar.removeAttribute('role');
+    sidebar.removeAttribute('aria-modal');
+    openBtn.setAttribute('aria-expanded', 'false');
+    mainEl.inert = false;
+    if (restoreFocus) openBtn.focus();
+  }
+  function syncViewportMode() { if (!mobileMq.matches) closeMobileDrawer(false); }
+  if (mobileMq.addEventListener) mobileMq.addEventListener('change', syncViewportMode);
+  else mobileMq.addListener(syncViewportMode);
+
+  openBtn.addEventListener('click', openMobileDrawer);
+  closeBtn.addEventListener('click', function () { closeMobileDrawer(true); });
+  backdrop.addEventListener('click', function () { closeMobileDrawer(true); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sidebar.classList.contains('open')) closeMobileDrawer(true);
+  });
+
+  var titles = { ringkasan: 'Ringkasan', aktivitas: 'Aktivitas Saya', peta: 'Peta & Rute' };
+  function switchSection(name) {
+    document.querySelectorAll('.nav-item[data-section]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-section') === name);
+    });
+    document.querySelectorAll('.section').forEach(function (s) { s.classList.remove('active'); });
+    $('section-' + name).classList.add('active');
+    $('page-title').textContent = titles[name];
+    if (name === 'peta') renderUserMap();
+    if (mobileMq.matches) closeMobileDrawer(false);
+  }
+  document.querySelectorAll('.nav-item[data-section]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      switchSection(btn.getAttribute('data-section'));
+    });
+  });
+
+  api('/auth/me').then(function () {
+    $('api-status').classList.add('ok');
+    $('api-status-text').textContent = 'API Terhubung';
+  }).catch(function () {
+    $('api-status-text').textContent = 'API tidak terhubung';
+  });
+
+  /* ---------- Peta & Rute Mapbox ---------- */
+  function renderUserMap(focusActivity) {
+    if (typeof L === 'undefined') {
+      $('user-map').innerHTML = '<div class="loading">Peta tidak termuat (Leaflet CDN butuh internet).</div>';
+      return;
+    }
+    if (!map) {
+      map = L.map('user-map').setView([-0.9492, 100.3543], 12);
+      var token = window.KAYUAH_USER.mapboxToken;
+      if (token) {
+        L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/{z}/{x}/{y}?access_token=' + encodeURIComponent(token), {
+          attribution: '© Mapbox © OpenStreetMap contributors',
+          tileSize: 512,
+          zoomOffset: -1,
+          maxZoom: 19
+        }).addTo(map);
+      } else {
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OpenStreetMap contributors', maxZoom: 18
+        }).addTo(map);
+      }
+      mapLayer = L.layerGroup().addTo(map);
+    }
+    setTimeout(function () { map.invalidateSize(); }, 60);
+
+    mapLayer.clearLayers();
+    var bounds = [];
+    var sel = $('u-map-activity') ? $('u-map-activity').value : 'latest';
+    var items = [];
+    if (focusActivity) {
+      items = [focusActivity];
+      if ($('u-map-activity')) $('u-map-activity').value = String(focusActivity.id);
+    } else if (sel === 'all') {
+      items = allActivities;
+    } else if (sel === 'latest') {
+      items = allActivities.length ? [allActivities[0]] : [];
+    } else {
+      items = allActivities.filter(function (a) { return String(a.id) === sel; });
+    }
+    var palette = ['#D94F1E', '#1668B4', '#1E7A4C', '#9333EA', '#D97706'];
+    items.forEach(function (a, i) {
+      if (!a.route_points || a.route_points.length < 2) return;
+      var color = items.length > 1 ? palette[i % palette.length] : '#D94F1E';
+      var line = L.polyline(a.route_points, { color: color, weight: items.length > 1 ? 3.5 : 5, opacity: 0.88 })
+        .bindPopup('<b>' + esc(a.title) + '</b><br>' + esc(labels[a.mode] || a.mode) + ' · ' + km(a.distance_km) + ' km · ' + dt(a.started_at));
+      line.addTo(mapLayer);
+      L.circleMarker(a.route_points[0], { radius: 6, color: '#fff', weight: 2, fillColor: '#2E7D4F', fillOpacity: 1 }).addTo(mapLayer);
+      L.circleMarker(a.route_points[a.route_points.length - 1], { radius: 6, color: '#fff', weight: 2, fillColor: '#23201D', fillOpacity: 1 }).addTo(mapLayer);
+      bounds = bounds.concat(a.route_points);
+    });
+    if (bounds.length) map.fitBounds(bounds, { padding: [32, 32] });
+  }
+
+  /* ---------- Drawer Detail ---------- */
+  function routeSvg(points) {
+    if (!points || points.length < 2) return '<p style="color:var(--muted)">Tidak ada titik rute.</p>';
+    var lats = points.map(function (p) { return p[0]; });
+    var lngs = points.map(function (p) { return p[1]; });
+    var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+    var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
+    var W = 360, H = 260, pad = 18;
+    var sx = function (lng) { return pad + (lng - minLng) / Math.max(1e-9, maxLng - minLng) * (W - pad * 2); };
+    var sy = function (lat) { return H - pad - (lat - minLat) / Math.max(1e-9, maxLat - minLat) * (H - pad * 2); };
+    var d = points.map(function (p, i) { return (i ? 'L' : 'M') + sx(p[1]).toFixed(1) + ' ' + sy(p[0]).toFixed(1); }).join(' ');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;background:#FBFAF7;border:1px solid var(--border);border-radius:12px">' +
+      '<path d="' + d + '" fill="none" stroke="#D94F1E" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="' + sx(points[0][1]) + '" cy="' + sy(points[0][0]) + '" r="6" fill="#2E7D4F"/>' +
+      '<circle cx="' + sx(points[points.length - 1][1]) + '" cy="' + sy(points[points.length - 1][0]) + '" r="6" fill="#23201D"/>' +
+      '</svg>';
+  }
+
+  function openDetail(a) {
+    var drawer = $('drawer');
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    $('drawer-content').innerHTML =
+      '<span class="badge">' + esc(labels[a.mode] || a.mode) + '</span>' +
+      '<h3>' + esc(a.title) + '</h3>' +
+      '<div style="color:var(--muted)">' + dt(a.started_at) + '</div>' +
+      '<div class="detail-grid">' +
+      '<div class="stat"><div class="label">Jarak</div><div class="value">' + km(a.distance_km) + ' <small>km</small></div></div>' +
+      '<div class="stat"><div class="label">Waktu</div><div class="value">' + dur(a.duration_seconds) + '</div></div>' +
+      '<div class="stat"><div class="label">Kecepatan</div><div class="value">' + km(a.avg_speed_kmh) + ' <small>km/j</small></div></div>' +
+      '<div class="stat"><div class="label">Kalori</div><div class="value">' + num(a.calories) + ' <small>kkal</small></div></div>' +
+      '<div class="stat"><div class="label">Kenaikan elevasi</div><div class="value">' + num(a.elevation_gain_m) + ' <small>m</small></div></div>' +
+      '<div class="stat"><div class="label">Sumber</div><div class="value" style="font-size:1.1rem">' + esc(a.source || 'manual') + '</div></div>' +
+      '</div>' + routeSvg(a.route_points) +
+      '<button class="btn" id="btn-focus-map" type="button" style="margin-top:.8rem">Lihat Rute di Peta</button>';
+    $('btn-focus-map').addEventListener('click', function () {
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      switchSection('peta');
+      renderUserMap(a);
+    });
+  }
+  $('drawer-close').addEventListener('click', function () {
+    $('drawer').classList.remove('open');
+    $('drawer').setAttribute('aria-hidden', 'true');
+  });
+
+  function bindRows(root) {
+    root.querySelectorAll('tr[data-idx]').forEach(function (tr) {
+      tr.addEventListener('click', function () {
+        var idx = Number(tr.getAttribute('data-idx'));
+        if (allActivities[idx]) openDetail(allActivities[idx]);
+      });
+    });
+  }
+
+  function loadUserDashboard() {
+    var mode = $('u-mode').value;
+    var q = mode ? '?mode=' + encodeURIComponent(mode) : '';
+    api('/activities/summary' + q).then(function (res) {
+      var d = res.data;
+      $('u-acts').textContent = num(d.total_activities);
+      $('u-dist').innerHTML = km(d.total_distance_km) + ' <small>km</small>';
+      $('u-dur').textContent = dur(d.total_duration_seconds);
+      $('u-cal').innerHTML = num(d.total_calories) + ' <small>kkal</small>';
+      $('u-badge-acts').textContent = num(d.total_activities);
+      $('u-badge-acts').classList.toggle('hidden', !d.total_activities);
+    });
+
+    var listQ = mode ? '?per_page=100&mode=' + encodeURIComponent(mode) : '?per_page=100';
+    api('/activities' + listQ).then(function (res) {
+      allActivities = res.data || [];
+      $('u-recent').innerHTML = allActivities.length ? allActivities.slice(0, 6).map(function (a, idx) {
+        return '<tr data-idx="' + idx + '"><td><b>' + esc(a.title) + '</b></td>' +
+          '<td><span class="badge">' + esc(labels[a.mode] || a.mode) + '</span></td>' +
+          '<td>' + dt(a.started_at) + '</td><td>' + km(a.distance_km) + ' km</td><td>' + dur(a.duration_seconds) + '</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="loading">Belum ada aktivitas.</td></tr>';
+
+      $('u-body').innerHTML = allActivities.length ? allActivities.map(function (a, idx) {
+        return '<tr data-idx="' + idx + '"><td><b>' + esc(a.title) + '</b></td>' +
+          '<td><span class="badge">' + esc(labels[a.mode] || a.mode) + '</span></td>' +
+          '<td>' + dt(a.started_at) + '</td><td>' + km(a.distance_km) + ' km</td>' +
+          '<td>' + dur(a.duration_seconds) + '</td><td>' + km(a.avg_speed_kmh) + ' km/j</td>' +
+          '<td>' + num(a.calories) + '</td><td>' + num(a.elevation_gain_m) + ' m</td></tr>';
+      }).join('') : '<tr><td colspan="8" class="loading">Belum ada aktivitas.</td></tr>';
+
+      bindRows($('u-recent'));
+      bindRows($('u-body'));
+      var mapSel = $('u-map-activity');
+      if (mapSel) {
+        var prev = mapSel.value;
+        mapSel.innerHTML = '<option value="latest">Rute terbaru</option><option value="all">Semua rute (' + allActivities.length + ')</option>' +
+          allActivities.map(function (a) {
+            return '<option value="' + a.id + '">' + esc(a.title) + ' (' + km(a.distance_km) + ' km)</option>';
+          }).join('');
+        if (prev) mapSel.value = prev;
+        if (!mapSel.value) mapSel.value = 'latest';
+      }
+      if ($('section-peta').classList.contains('active')) renderUserMap();
+    }).catch(function () {
+      $('u-body').innerHTML = '<tr><td colspan="8" class="loading">Gagal memuat aktivitas dari API.</td></tr>';
+    });
+  }
+
+  $('u-mode').addEventListener('change', loadUserDashboard);
+  if ($('u-map-activity')) $('u-map-activity').addEventListener('change', function () { renderUserMap(); });
+  loadUserDashboard();
+})();

@@ -10,14 +10,45 @@ use Illuminate\Validation\Rule;
 
 class ActivityController extends Controller
 {
-    /** Aktivitas milik pengguna yang sedang login (untuk aplikasi HP). */
+    /** Aktivitas milik pengguna yang sedang login (untuk aplikasi HP & dashboard user). */
     public function index(Request $request): JsonResponse
     {
-        $activities = $request->user()->activities()
-            ->latest('start_time')
-            ->paginate(min((int) $request->query('per_page', 20), 100));
+        $query = $request->user()->activities()->latest('start_time');
+
+        if (in_array($request->query('mode'), Activity::MODES, true)) {
+            $query->whereRaw('LOWER(sport_type) = ?', [$request->query('mode')]);
+        }
+
+        $activities = $query->paginate(min((int) $request->query('per_page', 20), 100));
 
         return response()->json($activities);
+    }
+
+    /** Ringkasan statistik milik pengguna yang sedang login. */
+    public function summary(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $query = $user->activities();
+
+        if (in_array($request->query('mode'), Activity::MODES, true)) {
+            $query->whereRaw('LOWER(sport_type) = ?', [$request->query('mode')]);
+        }
+
+        $totals = $query->selectRaw(
+            'COUNT(*) as total_activities, COALESCE(SUM(distance_meters) / 1000, 0) as total_distance_km, '
+            .'COALESCE(SUM(duration_seconds), 0) as total_duration_seconds, COALESCE(SUM(calories), 0) as total_calories, '
+            .'COALESCE(SUM(elevation_gain_meters), 0) as total_elevation_gain_m'
+        )->first();
+
+        return response()->json([
+            'data' => [
+                'total_activities' => (int) $totals->total_activities,
+                'total_distance_km' => round((float) $totals->total_distance_km, 2),
+                'total_duration_seconds' => (int) $totals->total_duration_seconds,
+                'total_calories' => (int) $totals->total_calories,
+                'total_elevation_gain_m' => (int) round((float) $totals->total_elevation_gain_m),
+            ],
+        ]);
     }
 
     /** Catat aktivitas baru dari aplikasi HP. */

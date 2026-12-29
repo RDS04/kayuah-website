@@ -22,6 +22,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Aktivitas milik pengguna sendiri (aplikasi HP)
     Route::get('/activities', [ActivityController::class, 'index']);
+    Route::get('/activities/summary', [ActivityController::class, 'summary']);
     Route::post('/activities', [ActivityController::class, 'store']);
 
     // Rekap semua pengguna (khusus role admin)
