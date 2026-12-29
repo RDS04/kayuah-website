@@ -4,8 +4,11 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
 use Illuminate\Support\Facades\Route;
 
-// Splash animasi KAYUAH + login user biasa
-Route::get('/', [AuthController::class, 'showLogin'])->name('login');
+// Landing page KAYUAH
+Route::view('/', 'welcome')->name('welcome');
+
+// Splash animasi KAYUAH + login user biasa & admin
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/auth/google', [AuthController::class, 'googleLogin'])->name('auth.google');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');

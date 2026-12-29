@@ -70,6 +70,9 @@ class AdminController extends Controller
                 'total_distance_km' => round((float) $totals->total_distance_km, 2),
                 'total_duration_seconds' => (int) $totals->total_duration_seconds,
                 'total_calories' => (int) $totals->total_calories,
+                'total_offline_maps' => DB::table('offline_maps')->count(),
+                'total_messages' => DB::table('user_messages')->count(),
+                'total_follows' => DB::table('user_follows')->count(),
                 'monthly' => $monthly,
                 'by_mode' => $byMode,
                 'top_users' => $topUsers,
@@ -117,13 +120,85 @@ class AdminController extends Controller
         $paginator = $query->orderByDesc('activities_sum_distance_meters')
             ->paginate(min((int) $request->query('per_page', 20), 100));
 
-        $paginator->getCollection()->transform(function (User $u) {
+        $offlineCounts = DB::table('offline_maps')
+            ->selectRaw('user_id, COUNT(*) as cnt')
+            ->groupBy('user_id')
+            ->pluck('cnt', 'user_id');
+
+        $paginator->getCollection()->transform(function (User $u) use ($offlineCounts) {
             $u->activities_sum_distance_km = round(((float) ($u->activities_sum_distance_meters ?? 0)) / 1000, 2);
+            $u->offline_maps_count = (int) ($offlineCounts[$u->id] ?? 0);
 
             return $u;
         });
 
         return response()->json($paginator);
+    }
+
+    /** Semua notifikasi & pesan dari aplikasi HP (perangkat, follow, pencapaian). */
+    public function messages(Request $request): JsonResponse
+    {
+        $query = DB::table('user_messages')
+            ->join('users', 'users.id', '=', 'user_messages.user_id')
+            ->select(
+                'user_messages.id',
+                'user_messages.type',
+                'user_messages.title',
+                'user_messages.body',
+                'user_messages.is_read',
+                'user_messages.created_at',
+                'users.name as user_name',
+                'users.email as user_email'
+            );
+
+        if ($type = trim((string) $request->query('type', ''))) {
+            $query->where('user_messages.type', $type);
+        }
+
+        if ($search = trim((string) $request->query('search', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('user_messages.title', 'like', "%{$search}%")
+                    ->orWhere('user_messages.body', 'like', "%{$search}%")
+                    ->orWhere('users.name', 'like', "%{$search}%")
+                    ->orWhere('users.email', 'like', "%{$search}%");
+            });
+        }
+
+        return response()->json(
+            $query->orderByDesc('user_messages.created_at')
+                ->orderByDesc('user_messages.id')
+                ->paginate(min((int) $request->query('per_page', 30), 100))
+        );
+    }
+
+    /** Semua area peta offline yang diunduh pengguna di aplikasi HP. */
+    public function offlineMaps(Request $request): JsonResponse
+    {
+        $query = DB::table('offline_maps')
+            ->join('users', 'users.id', '=', 'offline_maps.user_id')
+            ->select(
+                'offline_maps.id',
+                'offline_maps.area_id',
+                'offline_maps.name',
+                'offline_maps.detail',
+                'offline_maps.size_mb',
+                'offline_maps.downloaded_at',
+                'users.name as user_name',
+                'users.email as user_email'
+            );
+
+        if ($search = trim((string) $request->query('search', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('offline_maps.name', 'like', "%{$search}%")
+                    ->orWhere('offline_maps.detail', 'like', "%{$search}%")
+                    ->orWhere('users.name', 'like', "%{$search}%");
+            });
+        }
+
+        return response()->json(
+            $query->orderByDesc('offline_maps.downloaded_at')
+                ->paginate(min((int) $request->query('per_page', 30), 100))
+        );
     }
 
     /** Ekspor CSV aktivitas sesuai filter yang sama. */

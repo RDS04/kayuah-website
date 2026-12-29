@@ -9,7 +9,10 @@
     <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
     <aside class="sidebar" id="sidebar-drawer" aria-label="Navigasi utama">
         <div class="sidebar-head">
-            @include('partials.logo')
+            <div class="sidebar-brand">
+                @include('partials.logo')
+                <span class="sidebar-role-pill">ADMIN</span>
+            </div>
             <button class="icon-btn sidebar-collapse" id="sidebar-collapse" type="button"
                     aria-label="Perkecil atau perluas sidebar" aria-pressed="false" title="Perkecil sidebar">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -21,6 +24,14 @@
                     <path d="M18 6L6 18M6 6l12 12"/>
                 </svg>
             </button>
+        </div>
+
+        <div class="sidebar-profile" title="{{ auth()->user()->name }} ({{ auth()->user()->email }})">
+            <div class="sidebar-avatar">{{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</div>
+            <div class="sidebar-profile-meta">
+                <b>{{ auth()->user()->name }}</b>
+                <span>{{ auth()->user()->email }}</span>
+            </div>
         </div>
 
         <div class="sidebar-group" aria-hidden="true">Menu Utama</div>
@@ -37,6 +48,7 @@
                     <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
                 </svg>
                 <span class="nav-label">Aktivitas</span>
+                <span class="nav-pill hidden" id="nav-badge-activities">0</span>
             </button>
             <button class="nav-item" data-section="pengguna" title="Pengguna">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -44,6 +56,7 @@
                     <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                 </svg>
                 <span class="nav-label">Pengguna</span>
+                <span class="nav-pill hidden" id="nav-badge-users">0</span>
             </button>
             <button class="nav-item" data-section="peta" title="Peta / Rute">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -52,6 +65,14 @@
                 </svg>
                 <span class="nav-label">Peta / Rute</span>
             </button>
+            <button class="nav-item" data-section="notifikasi" title="Notifikasi & Pesan">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span class="nav-label">Notifikasi</span>
+                <span class="nav-pill hidden" id="nav-badge-messages">0</span>
+            </button>
+            <div class="sidebar-group" aria-hidden="true" style="margin-top:.55rem">Sistem</div>
             <button class="nav-item" data-section="api" title="API">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
@@ -202,13 +223,49 @@
 
         {{-- PETA --}}
         <section class="section" id="section-peta">
-            <div class="panel">
+            <div class="panel" style="margin-bottom:1rem">
                 <h3>Rute aktivitas di Padang (dilihat dari atas)</h3>
                 <div id="map"></div>
                 <p class="sample-note" style="margin-top:.7rem">
                     Garis oranye = <code>route_points</code> aktivitas terbaru sesuai filter.
-                    Peta © OpenStreetMap contributors, ditampilkan dengan Leaflet.
+                    Peta © Mapbox © OpenStreetMap contributors, ditampilkan dengan Leaflet.
                 </p>
+            </div>
+            <div class="panel">
+                <h3>Area Peta Offline yang Diunduh Pengguna</h3>
+                <div style="overflow:auto">
+                    <table>
+                        <thead><tr>
+                            <th>Pengguna</th><th>Area Peta</th><th>Detail</th><th>Ukuran</th><th>Diunduh</th>
+                        </tr></thead>
+                        <tbody id="offline-maps-body"><tr><td colspan="5" class="loading">Memuat dari API…</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        {{-- NOTIFIKASI & PESAN APLIKASI --}}
+        <section class="section" id="section-notifikasi">
+            <div class="panel">
+                <div class="head">
+                    <h3>Notifikasi &amp; Aktivitas Pesan Aplikasi</h3>
+                    <label>Jenis
+                        <select id="f-msg-type">
+                            <option value="">Semua jenis</option>
+                            <option value="device_connected">Perangkat terhubung</option>
+                            <option value="follow">Pengikut baru</option>
+                            <option value="activity">Pencapaian aktivitas</option>
+                        </select>
+                    </label>
+                </div>
+                <div style="overflow:auto">
+                    <table>
+                        <thead><tr>
+                            <th>Pengguna</th><th>Jenis</th><th>Judul</th><th>Pesan</th><th>Status</th><th>Waktu</th>
+                        </tr></thead>
+                        <tbody id="messages-body"><tr><td colspan="6" class="loading">Memuat dari API…</td></tr></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -261,6 +318,7 @@
     window.KAYUAH = {
         apiBase: @json(url('/api')),
         apiToken: @json($apiToken),
+        mapboxToken: @json(config('services.mapbox.token')),
     };
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

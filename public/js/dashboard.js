@@ -99,7 +99,7 @@
   });
 
   var titles = { ringkasan: 'Ringkasan', aktivitas: 'Aktivitas', pengguna: 'Pengguna',
-                 peta: 'Peta / Rute', api: 'API', pengaturan: 'Pengaturan' };
+                 peta: 'Peta / Rute', notifikasi: 'Notifikasi', api: 'API', pengaturan: 'Pengaturan' };
   document.querySelectorAll('.nav-item[data-section]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       document.querySelectorAll('.nav-item[data-section]').forEach(function (b) { b.classList.remove('active'); });
@@ -109,8 +109,9 @@
       $('section-' + name).classList.add('active');
       $('page-title').textContent = titles[name];
       $('filters').style.display = (name === 'api' || name === 'pengaturan') ? 'none' : '';
-      if (name === 'peta') loadMap();
+      if (name === 'peta') { loadMap(); loadOfflineMaps(); }
       if (name === 'pengguna') loadUsers();
+      if (name === 'notifikasi') loadMessages();
       if (mobileMq.matches) closeMobileDrawer(false);
     });
   });
@@ -153,6 +154,18 @@
       $('s-distance').innerHTML = km(d.total_distance_km) + ' <small>km</small>';
       $('s-duration').textContent = duration(d.total_duration_seconds);
       $('s-calories').innerHTML = num(d.total_calories) + ' <small>kkal</small>';
+      if ($('nav-badge-activities')) {
+        $('nav-badge-activities').textContent = num(d.total_activities);
+        $('nav-badge-activities').classList.toggle('hidden', !d.total_activities);
+      }
+      if ($('nav-badge-users')) {
+        $('nav-badge-users').textContent = num(d.total_users);
+        $('nav-badge-users').classList.toggle('hidden', !d.total_users);
+      }
+      if ($('nav-badge-messages')) {
+        $('nav-badge-messages').textContent = num(d.total_messages);
+        $('nav-badge-messages').classList.toggle('hidden', !d.total_messages);
+      }
       renderChart();
       var maxMode = Math.max.apply(null, d.by_mode.map(function (m) { return m.activities; }).concat([1]));
       $('by-mode').innerHTML = d.by_mode.length ? d.by_mode.map(function (m) {
@@ -232,7 +245,8 @@
           '<span><b>' + km(u.activities_sum_distance_km) + ' km</b><br>jarak</span>' +
           '<span><b>' + num(u.activities_sum_calories) + '</b><br>kkal</span>' +
           '<span><b>' + num(u.following_count) + '</b><br>mengikuti</span>' +
-          '<span><b>' + num(u.followers_count) + '</b><br>pengikut</span></div></div>';
+          '<span><b>' + num(u.followers_count) + '</b><br>pengikut</span>' +
+          '<span><b>' + num(u.offline_maps_count) + '</b><br>peta offline</span></div></div>';
       }).join('') : '<div class="loading">Tidak ada pengguna yang cocok.</div>';
     });
   }
@@ -245,9 +259,19 @@
     }
     if (!map) {
       map = L.map('map').setView([-0.9492, 100.3543], 12);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors', maxZoom: 18
-      }).addTo(map);
+      var mapboxToken = window.KAYUAH.mapboxToken;
+      if (mapboxToken) {
+        L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/{z}/{x}/{y}?access_token=' + encodeURIComponent(mapboxToken), {
+          attribution: '© Mapbox © OpenStreetMap contributors',
+          tileSize: 512,
+          zoomOffset: -1,
+          maxZoom: 19
+        }).addTo(map);
+      } else {
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OpenStreetMap contributors', maxZoom: 18
+        }).addTo(map);
+      }
       mapLayer = L.layerGroup().addTo(map);
     }
     setTimeout(function () { map.invalidateSize(); }, 60);
@@ -265,6 +289,41 @@
       if (bounds.length) map.fitBounds(bounds, { padding: [24, 24] });
     });
   }
+
+  function loadOfflineMaps() {
+    var q = state.search ? '?search=' + encodeURIComponent(state.search) + '&per_page=50' : '?per_page=50';
+    return api('/admin/offline-maps' + q).then(function (res) {
+      $('offline-maps-body').innerHTML = res.data.length ? res.data.map(function (m) {
+        return '<tr><td><b>' + esc(m.user_name) + '</b><br><small style="color:var(--muted)">' + esc(m.user_email) + '</small></td>' +
+          '<td><b>' + esc(m.name) + '</b></td>' +
+          '<td>' + esc(m.detail) + '</td>' +
+          '<td>' + km(m.size_mb) + ' MB</td>' +
+          '<td>' + dateTime(m.downloaded_at) + '</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="loading">Belum ada area peta offline yang diunduh.</td></tr>';
+    });
+  }
+
+  /* ---------- Notifikasi & Pesan Aplikasi ---------- */
+  function msgTypeLabel(type) {
+    return { device_connected: 'Perangkat', follow: 'Pengikut', activity: 'Aktivitas' }[type] || type;
+  }
+  function loadMessages() {
+    var p = new URLSearchParams({ per_page: '50' });
+    var t = $('f-msg-type') ? $('f-msg-type').value : '';
+    if (t) p.set('type', t);
+    if (state.search) p.set('search', state.search);
+    return api('/admin/messages?' + p.toString()).then(function (res) {
+      $('messages-body').innerHTML = res.data.length ? res.data.map(function (m) {
+        return '<tr><td><b>' + esc(m.user_name) + '</b><br><small style="color:var(--muted)">' + esc(m.user_email) + '</small></td>' +
+          '<td><span class="badge">' + esc(msgTypeLabel(m.type)) + '</span></td>' +
+          '<td><b>' + esc(m.title) + '</b></td>' +
+          '<td>' + esc(m.body) + '</td>' +
+          '<td>' + (m.is_read ? 'Dibaca' : '<b>Belum dibaca</b>') + '</td>' +
+          '<td>' + dateTime(m.created_at) + '</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="loading">Belum ada notifikasi dari aplikasi.</td></tr>';
+    });
+  }
+  if ($('f-msg-type')) $('f-msg-type').addEventListener('change', loadMessages);
 
   /* ---------- Detail aktivitas (drawer + garis rute dari atas) ---------- */
   function bindRows(root) {
@@ -296,16 +355,17 @@
     api('/admin/activities/' + id).then(function (res) {
       var a = res.data;
       $('drawer-content').innerHTML =
-        '<span class="badge">' + esc(modeLabel(a.mode)) + '</span>' +
+        '<span class="badge">' + esc(modeLabel(a.mode)) + '</span> ' +
+        (a.source ? '<span class="badge" style="background:#EEF4F0;color:#1E7A4C">' + esc(a.source) + '</span>' : '') +
         '<h3>' + esc(a.title) + '</h3>' +
         '<div style="color:var(--muted)">' + esc(a.user ? a.user.name : '-') + ' · ' + dateTime(a.started_at) + '</div>' +
         '<div class="detail-grid">' +
         '<div class="stat"><div class="label">Jarak</div><div class="value">' + km(a.distance_km) + ' <small>km</small></div></div>' +
         '<div class="stat"><div class="label">Waktu</div><div class="value">' + duration(a.duration_seconds) + '</div></div>' +
         '<div class="stat"><div class="label">Kecepatan rata-rata</div><div class="value">' + km(a.avg_speed_kmh) + ' <small>km/j</small></div></div>' +
+        '<div class="stat"><div class="label">Kecepatan maks</div><div class="value">' + km(a.max_speed_kmh) + ' <small>km/j</small></div></div>' +
         '<div class="stat"><div class="label">Kalori</div><div class="value">' + num(a.calories) + ' <small>kkal</small></div></div>' +
         '<div class="stat"><div class="label">Kenaikan elevasi</div><div class="value">' + num(a.elevation_gain_m) + ' <small>m</small></div></div>' +
-        '<div class="stat"><div class="label">Elevasi maks</div><div class="value">' + num(a.max_elevation_m) + ' <small>m</small></div></div>' +
         '</div>' + routeSvg(a.route_points);
     }).catch(function () {
       $('drawer-content').innerHTML = '<div class="loading">Gagal memuat detail dari API.</div>';
@@ -353,7 +413,8 @@
     state.page = 1;
     loadSummary(); loadRecent(); loadActivities();
     if ($('section-pengguna').classList.contains('active')) loadUsers();
-    if ($('section-peta').classList.contains('active')) loadMap();
+    if ($('section-peta').classList.contains('active')) { loadMap(); loadOfflineMaps(); }
+    if ($('section-notifikasi').classList.contains('active')) loadMessages();
   }
   $('f-range').addEventListener('change', function () { state.range = this.value; reload(); });
   $('f-mode').addEventListener('change', function () { state.mode = this.value; reload(); });
