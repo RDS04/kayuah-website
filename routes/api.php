@@ -32,6 +32,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/activities/export.csv', [AdminController::class, 'exportCsv']);
         Route::get('/activities/{activity}', [AdminController::class, 'activity']);
         Route::get('/users', [AdminController::class, 'users']);
+        Route::get('/users/{user}', [AdminController::class, 'userDetail']);
         Route::get('/messages', [AdminController::class, 'messages']);
         Route::get('/offline-maps', [AdminController::class, 'offlineMaps']);
     });

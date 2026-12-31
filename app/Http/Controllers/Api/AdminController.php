@@ -135,6 +135,40 @@ class AdminController extends Controller
         return response()->json($paginator);
     }
 
+    /** Detail lengkap satu pengguna beserta daftar semua aktivitasnya. */
+    public function userDetail(User $user): JsonResponse
+    {
+        $user->loadCount(['activities', 'followers', 'following']);
+
+        $totals = $user->activities()->selectRaw(
+            'COALESCE(SUM(distance_meters) / 1000, 0) as total_distance_km, '
+            .'COALESCE(SUM(duration_seconds), 0) as total_duration_seconds, '
+            .'COALESCE(SUM(calories), 0) as total_calories'
+        )->first();
+
+        $activities = $user->activities()
+            ->orderByDesc('start_time')
+            ->limit(100)
+            ->get();
+
+        return response()->json([
+            'data' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'activities_count' => (int) $user->activities_count,
+                'followers_count' => (int) $user->followers_count,
+                'following_count' => (int) $user->following_count,
+                'offline_maps_count' => DB::table('offline_maps')->where('user_id', $user->id)->count(),
+                'total_distance_km' => round((float) ($totals->total_distance_km ?? 0), 2),
+                'total_duration_seconds' => (int) ($totals->total_duration_seconds ?? 0),
+                'total_calories' => (int) ($totals->total_calories ?? 0),
+                'activities' => $activities,
+            ],
+        ]);
+    }
+
     /** Semua notifikasi & pesan dari aplikasi HP (perangkat, follow, pencapaian). */
     public function messages(Request $request): JsonResponse
     {

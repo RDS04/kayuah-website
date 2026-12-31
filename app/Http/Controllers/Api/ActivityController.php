@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ActivityController extends Controller
@@ -102,6 +103,15 @@ class ActivityController extends Controller
             'points_json' => json_encode($points),
             'calories' => $data['calories'] ?? 0,
             'max_elevation_m' => $data['max_elevation_m'] ?? 0,
+        ]);
+
+        DB::table('user_messages')->insert([
+            'user_id' => $request->user()->id,
+            'type' => 'activity',
+            'title' => 'Pencapaian '.$activity->sport_type.': '.$activity->title,
+            'body' => 'Jarak '.number_format((float) $data['distance_km'], 2, '.', '').' km dengan kecepatan rata-rata '.number_format((float) ($data['avg_speed_kmh'] ?? 0), 1, '.', '').' km/j.',
+            'is_read' => false,
+            'created_at' => now(),
         ]);
 
         return response()->json([

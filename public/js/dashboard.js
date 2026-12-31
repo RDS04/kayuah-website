@@ -238,7 +238,7 @@
     return api('/admin/users' + q).then(function (res) {
       $('users-grid').innerHTML = res.data.length ? res.data.map(function (u) {
         var initials = u.name.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
-        return '<div class="user-card"><div class="avatar">' + esc(initials) + '</div>' +
+        return '<div class="user-card" data-user-id="' + u.id + '" title="Klik untuk lihat detail aktivitas"><div class="avatar">' + esc(initials) + '</div>' +
           '<b>' + esc(u.name) + (u.role === 'admin' ? ' <span class="badge">admin</span>' : '') + '</b>' +
           '<div class="mail">' + esc(u.email) + '</div>' +
           '<div class="nums"><span><b>' + num(u.activities_count) + '</b><br>aktivitas</span>' +
@@ -248,6 +248,11 @@
           '<span><b>' + num(u.followers_count) + '</b><br>pengikut</span>' +
           '<span><b>' + num(u.offline_maps_count) + '</b><br>peta offline</span></div></div>';
       }).join('') : '<div class="loading">Tidak ada pengguna yang cocok.</div>';
+      $('users-grid').querySelectorAll('.user-card[data-user-id]').forEach(function (card) {
+        card.addEventListener('click', function () {
+          openUserDetail(card.getAttribute('data-user-id'));
+        });
+      });
     });
   }
 
@@ -369,6 +374,46 @@
         '</div>' + routeSvg(a.route_points);
     }).catch(function () {
       $('drawer-content').innerHTML = '<div class="loading">Gagal memuat detail dari API.</div>';
+    });
+  }
+  function openUserDetail(userId) {
+    var drawer = $('drawer');
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    $('drawer-content').innerHTML = '<div class="loading">Memuat aktivitas pengguna…</div>';
+    api('/admin/users/' + userId).then(function (res) {
+      var u = res.data;
+      var acts = u.activities || [];
+      var listHtml = acts.length ? acts.map(function (a) {
+        return '<div class="rank" data-activity-id="' + a.id + '" style="cursor:pointer">' +
+          '<div class="who"><b>' + esc(a.title) + '</b>' +
+          '<span><span class="badge">' + esc(modeLabel(a.mode)) + '</span> · ' + dateTime(a.started_at) +
+          ' · ' + duration(a.duration_seconds) + ' · ' + num(a.calories) + ' kkal</span></div>' +
+          '<b>' + km(a.distance_km) + ' km</b></div>';
+      }).join('') : '<div class="loading">Pengguna ini belum memiliki aktivitas.</div>';
+
+      $('drawer-content').innerHTML =
+        '<span class="badge">' + esc(u.role) + '</span>' +
+        '<h3>' + esc(u.name) + '</h3>' +
+        '<div style="color:var(--muted)">' + esc(u.email) + '</div>' +
+        '<div class="detail-grid">' +
+        '<div class="stat"><div class="label">Total aktivitas</div><div class="value">' + num(u.activities_count) + '</div></div>' +
+        '<div class="stat"><div class="label">Total jarak</div><div class="value">' + km(u.total_distance_km) + ' <small>km</small></div></div>' +
+        '<div class="stat"><div class="label">Total waktu</div><div class="value">' + duration(u.total_duration_seconds) + '</div></div>' +
+        '<div class="stat"><div class="label">Total kalori</div><div class="value">' + num(u.total_calories) + ' <small>kkal</small></div></div>' +
+        '<div class="stat"><div class="label">Pengikut / Mengikuti</div><div class="value" style="font-size:1.15rem">' + num(u.followers_count) + ' / ' + num(u.following_count) + '</div></div>' +
+        '<div class="stat"><div class="label">Peta offline</div><div class="value">' + num(u.offline_maps_count) + '</div></div>' +
+        '</div>' +
+        '<h4 style="margin:1rem 0 .4rem">Daftar Aktivitas (' + acts.length + ')</h4>' +
+        '<div id="user-detail-acts">' + listHtml + '</div>';
+
+      $('user-detail-acts').querySelectorAll('[data-activity-id]').forEach(function (item) {
+        item.addEventListener('click', function () {
+          openDetail(item.getAttribute('data-activity-id'));
+        });
+      });
+    }).catch(function () {
+      $('drawer-content').innerHTML = '<div class="loading">Gagal memuat detail pengguna.</div>';
     });
   }
   $('drawer-close').addEventListener('click', function () {
