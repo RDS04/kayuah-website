@@ -124,13 +124,28 @@ class MobileApiController extends Controller
             ], 400);
         }
 
-        $profileRes = Http::withToken($tokenJson['access_token'])
-            ->timeout(10)
-            ->get('https://oauth2.googleapis.com/oauth2/v3/userinfo');
-        $profile = $profileRes->json();
+        $profile = [];
+        if (! empty($tokenJson['id_token'])) {
+            $parts = explode('.', (string) $tokenJson['id_token']);
+            if (count($parts) >= 2) {
+                $decoded = json_decode(base64_decode(strtr($parts[1], '-_', '+/')), true);
+                if (is_array($decoded)) {
+                    $profile = $decoded;
+                }
+            }
+        }
+
+        if (empty($profile['email'])) {
+            $profileRes = Http::withToken($tokenJson['access_token'])
+                ->timeout(10)
+                ->get('https://openidconnect.googleapis.com/v1/userinfo');
+            if ($profileRes->successful() && is_array($profileRes->json())) {
+                $profile = array_merge($profile, $profileRes->json());
+            }
+        }
 
         $email = strtolower(trim((string) ($profile['email'] ?? '')));
-        $name = trim((string) ($profile['name'] ?? explode('@', $email)[0] ?? 'Pengguna Google'));
+        $name = trim((string) ($profile['name'] ?? ($email !== '' ? explode('@', $email)[0] : 'Pengguna Google')));
 
         if ($email === '') {
             return response()->json([
