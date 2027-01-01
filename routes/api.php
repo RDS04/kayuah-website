@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MobileApiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,14 +17,29 @@ use Illuminate\Support\Facades\Route;
 Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login', [AuthController::class, 'login']);
 
+// Endpoint kompatibel aplikasi HP Flutter (`kayuh`) di domain hosting
+Route::post('/signup', [MobileApiController::class, 'signup']);
+Route::post('/login', [MobileApiController::class, 'login']);
+Route::post('/auth/google/exchange', [MobileApiController::class, 'googleExchange']);
+Route::get('/activities', [MobileApiController::class, 'activitiesIndex']);
+Route::post('/activities', [MobileApiController::class, 'activitiesStore']);
+Route::delete('/activities', [MobileApiController::class, 'activitiesDestroy']);
+Route::get('/offline-maps', [MobileApiController::class, 'offlineMapsIndex']);
+Route::post('/offline-maps', [MobileApiController::class, 'offlineMapsStore']);
+Route::delete('/offline-maps', [MobileApiController::class, 'offlineMapsDestroy']);
+Route::get('/profile/follows', [MobileApiController::class, 'profileFollows']);
+Route::post('/profile/follow', [MobileApiController::class, 'profileFollowToggle']);
+Route::get('/messages', [MobileApiController::class, 'messagesIndex']);
+Route::post('/messages', [MobileApiController::class, 'messagesStore']);
+Route::post('/messages/read', [MobileApiController::class, 'messagesRead']);
+Route::post('/web-sso-token', [MobileApiController::class, 'webSsoToken']);
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
 
-    // Aktivitas milik pengguna sendiri (aplikasi HP)
-    Route::get('/activities', [ActivityController::class, 'index']);
+    // Ringkasan aktivitas (Sanctum)
     Route::get('/activities/summary', [ActivityController::class, 'summary']);
-    Route::post('/activities', [ActivityController::class, 'store']);
 
     // Rekap semua pengguna (khusus role admin)
     Route::middleware('admin')->prefix('admin')->group(function () {

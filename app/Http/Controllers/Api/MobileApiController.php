@@ -1,0 +1,544 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Activity;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+
+/**
+ * Endpoint kompatibel aplikasi HP Flutter (`kayuh`) agar dapat langsung
+ * terhubung ke domain hosting Laravel (`https://kayuah.paradiseofmath.com`)
+ * tanpa harus menjalankan server Node.js terpisah di port 3000.
+ */
+class MobileApiController extends Controller
+{
+    public function signup(Request $request): JsonResponse
+    {
+        $name = trim((string) $request->input('name', ''));
+        $email = strtolower(trim((string) $request->input('email', '')));
+        $password = (string) $request->input('password', '');
+
+        if ($name === '' || $email === '' || strlen($password) < 6) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Nama, email, dan password (minimal 6 karakter) wajib diisi.',
+            ], 400);
+        }
+
+        if (User::where('email', $email)->exists()) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Email sudah terdaftar. Silakan masuk (Login).',
+            ], 409);
+        }
+
+        $user = User::create([
+            'name' => $name,
+            'email' => $email,
+            'password' => $password,
+            'role' => 'user',
+        ]);
+
+        return response()->json([
+            'ok' => true,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ],
+        ], 201);
+    }
+
+    public function login(Request $request): JsonResponse
+    {
+        $email = strtolower(trim((string) $request->input('email', '')));
+        $password = (string) $request->input('password', '');
+
+        if ($email === '' || $password === '') {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Email dan password wajib diisi.',
+            ], 400);
+        }
+
+        $user = User::where('email', $email)->first();
+        if (! $user || ! Hash::check($password, (string) $user->password)) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Email atau password salah.',
+            ], 401);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ],
+        ]);
+    }
+
+    public function googleExchange(Request $request): JsonResponse
+    {
+        $code = trim((string) $request->input('code', ''));
+        $redirectUri = trim((string) $request->input('redirectUri', 'http://localhost:3000/api/auth/google/callback'));
+        if ($code === '') {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Kode otorisasi Google tidak ditemukan.',
+            ], 400);
+        }
+
+        $clientId = (string) config('services.google.client_id', env('GOOGLE_CLIENT_ID', ''));
+        $clientSecret = (string) env('GOOGLE_CLIENT_SECRET', '');
+
+        $tokenRes = Http::asForm()->timeout(10)->post('https://oauth2.googleapis.com/token', [
+            'code' => $code,
+            'client_id' => $clientId,
+            'client_secret' => $clientSecret,
+            'redirect_uri' => $redirectUri,
+            'grant_type' => 'authorization_code',
+        ]);
+
+        $tokenJson = $tokenRes->json();
+        if (! $tokenRes->successful() || empty($tokenJson['access_token'])) {
+            return response()->json([
+                'ok' => false,
+                'message' => $tokenJson['error_description'] ?? $tokenJson['error'] ?? 'Gagal menukar kode Google.',
+            ], 400);
+        }
+
+        $profileRes = Http::withToken($tokenJson['access_token'])
+            ->timeout(10)
+            ->get('https://oauth2.googleapis.com/oauth2/v3/userinfo');
+        $profile = $profileRes->json();
+
+        $email = strtolower(trim((string) ($profile['email'] ?? '')));
+        $name = trim((string) ($profile['name'] ?? explode('@', $email)[0] ?? 'Pengguna Google'));
+
+        if ($email === '') {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Akun Google tidak memiliki alamat email.',
+            ], 400);
+        }
+
+        $user = User::where('email', $email)->first();
+        if ($user) {
+            if (! $user->name && $name !== '') {
+                $user->update(['name' => $name]);
+            }
+        } else {
+            $user = User::create([
+                'name' => $name,
+                'email' => $email,
+                'password' => Str::random(32),
+                'role' => 'user',
+                'email_verified_at' => now(),
+            ]);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ],
+        ]);
+    }
+
+    public function activitiesIndex(Request $request): JsonResponse
+    {
+        if ($request->bearerToken() && $sanctumUser = auth('sanctum')->user()) {
+            $request->setUserResolver(fn () => $sanctumUser);
+
+            return app(ActivityController::class)->index($request);
+        }
+
+        $userId = (int) $request->query('userId', 0);
+        if ($userId <= 0) {
+            return response()->json(['ok' => false, 'message' => 'userId wajib diisi.'], 400);
+        }
+
+        $rows = DB::table('activities')
+            ->where('user_id', $userId)
+            ->orderByDesc('start_time')
+            ->get()
+            ->map(function ($row) {
+                if (! empty($row->start_time)) {
+                    $row->start_time = Carbon::parse($row->start_time)->toIso8601String();
+                }
+
+                return $row;
+            });
+
+        return response()->json(['ok' => true, 'activities' => $rows]);
+    }
+
+    public function activitiesStore(Request $request): JsonResponse
+    {
+        if ($request->bearerToken() && $sanctumUser = auth('sanctum')->user()) {
+            $request->setUserResolver(fn () => $sanctumUser);
+
+            return app(ActivityController::class)->store($request);
+        }
+
+        $userId = (int) $request->input('userId', 0);
+        if ($userId <= 0) {
+            return response()->json(['ok' => false, 'message' => 'userId wajib diisi.'], 400);
+        }
+
+        $title = trim((string) $request->input('title', 'Aktivitas')) ?: 'Aktivitas';
+        $sportType = trim((string) $request->input('sportType', 'Sepeda')) ?: 'Sepeda';
+        $startTime = Carbon::parse($request->input('startTime', now()));
+        $durationSeconds = (int) $request->input('durationSeconds', 0);
+        $distanceMeters = (float) $request->input('distanceMeters', 0);
+        $avgSpeedKmh = (float) $request->input('avgSpeedKmh', 0);
+        $maxSpeedKmh = (float) $request->input('maxSpeedKmh', 0);
+        $elevationGainMeters = (float) $request->input('elevationGainMeters', 0);
+        $stoppedSeconds = (int) $request->input('stoppedSeconds', 0);
+        $source = (string) $request->input('source', 'manual');
+        $pointsJson = (string) $request->input('pointsJson', '[]');
+
+        $existing = DB::table('activities')
+            ->where('user_id', $userId)
+            ->where('title', $title)
+            ->whereBetween('start_time', [
+                $startTime->copy()->subSeconds(2),
+                $startTime->copy()->addSeconds(2),
+            ])
+            ->first();
+
+        if ($existing) {
+            return response()->json(['ok' => true, 'id' => $existing->id, 'duplicate' => true]);
+        }
+
+        $calories = (int) round((float) $request->input('calories', 0));
+        $modeLower = strtolower($sportType);
+        if ($calories <= 0 && ! in_array($modeLower, ['motor', 'mobil'], true) && $durationSeconds > 0) {
+            $met = $modeLower === 'lari' ? 9.8 : ($modeLower === 'jalan' ? 3.8 : 7.5);
+            $calories = (int) round($met * 70 * ($durationSeconds / 3600));
+        }
+
+        $maxElevationM = (int) round((float) $request->input('maxElevationM', 0));
+        if ($maxElevationM <= 0) {
+            $pts = json_decode($pointsJson, true);
+            if (is_array($pts)) {
+                foreach ($pts as $pt) {
+                    $elev = (float) ($pt['elevation'] ?? 0);
+                    if ($elev > $maxElevationM) {
+                        $maxElevationM = (int) round($elev);
+                    }
+                }
+            }
+        }
+
+        $activity = Activity::create([
+            'user_id' => $userId,
+            'title' => $title,
+            'sport_type' => $sportType,
+            'start_time' => $startTime,
+            'duration_seconds' => $durationSeconds,
+            'distance_meters' => $distanceMeters,
+            'avg_speed_kmh' => $avgSpeedKmh,
+            'max_speed_kmh' => $maxSpeedKmh,
+            'elevation_gain_meters' => $elevationGainMeters,
+            'stopped_seconds' => $stoppedSeconds,
+            'source' => $source,
+            'points_json' => $pointsJson,
+            'calories' => $calories,
+            'max_elevation_m' => $maxElevationM,
+        ]);
+
+        $kmText = number_format($distanceMeters / 1000, 2, '.', '');
+        DB::table('user_messages')->insert([
+            'user_id' => $userId,
+            'type' => 'activity',
+            'title' => "Pencapaian {$sportType}: {$title}",
+            'body' => "Jarak {$kmText} km dengan kecepatan rata-rata ".number_format($avgSpeedKmh, 1, '.', '').' km/j.',
+            'is_read' => false,
+            'created_at' => now(),
+        ]);
+
+        return response()->json(['ok' => true, 'id' => $activity->id], 201);
+    }
+
+    public function activitiesDestroy(Request $request): JsonResponse
+    {
+        $userId = (int) $request->query('userId', 0);
+        $title = trim((string) $request->query('title', ''));
+        $startTimeRaw = (string) $request->query('startTime', '');
+
+        if ($userId <= 0 || $title === '' || $startTimeRaw === '') {
+            return response()->json(['ok' => false, 'message' => 'userId, title, dan startTime wajib diisi.'], 400);
+        }
+
+        $startTime = Carbon::parse($startTimeRaw);
+        DB::table('activities')
+            ->where('user_id', $userId)
+            ->where('title', $title)
+            ->whereBetween('start_time', [
+                $startTime->copy()->subSeconds(2),
+                $startTime->copy()->addSeconds(2),
+            ])
+            ->delete();
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function offlineMapsIndex(Request $request): JsonResponse
+    {
+        $userId = (int) $request->query('userId', 0);
+        if ($userId <= 0) {
+            return response()->json(['ok' => false, 'message' => 'userId wajib diisi.'], 400);
+        }
+
+        $maps = DB::table('offline_maps')
+            ->select('area_id', 'name', 'detail', 'size_mb', 'downloaded_at')
+            ->where('user_id', $userId)
+            ->orderByDesc('downloaded_at')
+            ->get();
+
+        return response()->json(['ok' => true, 'maps' => $maps]);
+    }
+
+    public function offlineMapsStore(Request $request): JsonResponse
+    {
+        $userId = (int) $request->input('userId', 0);
+        $areaId = trim((string) $request->input('areaId', ''));
+        if ($userId <= 0 || $areaId === '') {
+            return response()->json(['ok' => false, 'message' => 'userId dan areaId wajib diisi.'], 400);
+        }
+
+        DB::table('offline_maps')->updateOrInsert(
+            ['user_id' => $userId, 'area_id' => $areaId],
+            [
+                'name' => (string) $request->input('name', 'Area Peta'),
+                'detail' => (string) $request->input('detail', ''),
+                'size_mb' => (float) $request->input('sizeMb', 0),
+                'downloaded_at' => Carbon::parse($request->input('downloadedAt', now())),
+                'created_at' => now(),
+            ]
+        );
+
+        return response()->json(['ok' => true], 201);
+    }
+
+    public function offlineMapsDestroy(Request $request): JsonResponse
+    {
+        $userId = (int) $request->query('userId', 0);
+        $areaId = trim((string) $request->query('areaId', ''));
+        if ($userId <= 0 || $areaId === '') {
+            return response()->json(['ok' => false, 'message' => 'userId dan areaId wajib diisi.'], 400);
+        }
+
+        DB::table('offline_maps')
+            ->where('user_id', $userId)
+            ->where('area_id', $areaId)
+            ->delete();
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function profileFollows(Request $request): JsonResponse
+    {
+        $userId = (int) $request->query('userId', 0);
+        if ($userId <= 0) {
+            return response()->json([
+                'ok' => true,
+                'followingCount' => 0,
+                'followersCount' => 0,
+                'users' => [],
+            ]);
+        }
+
+        $followingCount = DB::table('user_follows')->where('follower_id', $userId)->count();
+        $followersCount = DB::table('user_follows')->where('following_id', $userId)->count();
+
+        $otherUsers = DB::select(
+            'SELECT u.id, u.name, u.email,
+                (SELECT COUNT(*) FROM user_follows uf1 WHERE uf1.following_id = u.id) AS followers_count,
+                (SELECT COUNT(*) FROM user_follows uf2 WHERE uf2.follower_id = u.id) AS following_count,
+                (SELECT COUNT(*) FROM activities a WHERE a.user_id = u.id) AS activities_count,
+                EXISTS(SELECT 1 FROM user_follows uf3 WHERE uf3.follower_id = ? AND uf3.following_id = u.id) AS is_following
+             FROM users u
+             WHERE u.id != ?
+             ORDER BY activities_count DESC, u.id DESC
+             LIMIT 50',
+            [$userId, $userId]
+        );
+
+        $followersRows = DB::table('user_follows as uf')
+            ->join('users as u', 'u.id', '=', 'uf.follower_id')
+            ->select('u.id', 'u.name', 'u.email', 'uf.created_at as followed_at')
+            ->where('uf.following_id', $userId)
+            ->orderByDesc('uf.created_at')
+            ->limit(30)
+            ->get();
+
+        return response()->json([
+            'ok' => true,
+            'followingCount' => $followingCount,
+            'followersCount' => $followersCount,
+            'followers' => $followersRows->map(fn ($f) => [
+                'id' => (int) $f->id,
+                'name' => $f->name,
+                'email' => $f->email,
+                'followedAt' => $f->followed_at ? Carbon::parse($f->followed_at)->toIso8601String() : null,
+            ]),
+            'users' => collect($otherUsers)->map(fn ($u) => [
+                'id' => (int) $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'followersCount' => (int) $u->followers_count,
+                'followingCount' => (int) $u->following_count,
+                'activitiesCount' => (int) $u->activities_count,
+                'isFollowing' => (bool) $u->is_following,
+            ]),
+        ]);
+    }
+
+    public function profileFollowToggle(Request $request): JsonResponse
+    {
+        $followerId = (int) $request->input('followerId', 0);
+        $followingId = (int) $request->input('followingId', 0);
+        if ($followerId <= 0 || $followingId <= 0 || $followerId === $followingId) {
+            return response()->json(['ok' => false, 'message' => 'followerId dan followingId tidak valid.'], 400);
+        }
+
+        $existing = DB::table('user_follows')
+            ->where('follower_id', $followerId)
+            ->where('following_id', $followingId)
+            ->first();
+
+        if ($existing) {
+            DB::table('user_follows')->where('id', $existing->id)->delete();
+            $isFollowing = false;
+        } else {
+            DB::table('user_follows')->insert([
+                'follower_id' => $followerId,
+                'following_id' => $followingId,
+                'created_at' => now(),
+            ]);
+            $isFollowing = true;
+
+            $follower = User::find($followerId);
+            $followerName = $follower?->name ?: 'Pengguna Kayuah';
+            $followerEmail = $follower?->email ?: '';
+            DB::table('user_messages')->insert([
+                'user_id' => $followingId,
+                'type' => 'follow',
+                'title' => "{$followerName} mengikuti akunmu",
+                'body' => "{$followerName}".($followerEmail ? " ({$followerEmail})" : '').' mulai mengikuti akun KAYUAH kamu.',
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'isFollowing' => $isFollowing,
+            'followingCount' => DB::table('user_follows')->where('follower_id', $followerId)->count(),
+            'followersCount' => DB::table('user_follows')->where('following_id', $followingId)->count(),
+        ]);
+    }
+
+    public function messagesIndex(Request $request): JsonResponse
+    {
+        $userId = (int) $request->query('userId', 0);
+        if ($userId <= 0) {
+            return response()->json(['ok' => true, 'unreadCount' => 0, 'messages' => []]);
+        }
+
+        $rows = DB::table('user_messages')
+            ->where('user_id', $userId)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit(100)
+            ->get();
+
+        $unreadCount = $rows->where('is_read', 0)->count();
+
+        return response()->json([
+            'ok' => true,
+            'unreadCount' => $unreadCount,
+            'messages' => $rows->map(fn ($r) => [
+                'id' => (int) $r->id,
+                'userId' => (int) $r->user_id,
+                'type' => $r->type,
+                'title' => $r->title,
+                'body' => $r->body,
+                'isRead' => (bool) $r->is_read,
+                'createdAt' => $r->created_at ? Carbon::parse($r->created_at)->toIso8601String() : null,
+            ])->values(),
+        ]);
+    }
+
+    public function messagesStore(Request $request): JsonResponse
+    {
+        $userId = (int) $request->input('userId', 0);
+        $type = trim((string) $request->input('type', 'info'));
+        $title = trim((string) $request->input('title', ''));
+        $body = trim((string) $request->input('body', ''));
+
+        if ($userId <= 0 || $title === '') {
+            return response()->json(['ok' => false, 'message' => 'userId dan title wajib diisi.'], 400);
+        }
+
+        $id = DB::table('user_messages')->insertGetId([
+            'user_id' => $userId,
+            'type' => $type,
+            'title' => $title,
+            'body' => $body,
+            'is_read' => false,
+            'created_at' => now(),
+        ]);
+
+        return response()->json(['ok' => true, 'id' => $id], 201);
+    }
+
+    public function messagesRead(Request $request): JsonResponse
+    {
+        $userId = (int) $request->input('userId', 0);
+        if ($userId > 0) {
+            DB::table('user_messages')
+                ->where('user_id', $userId)
+                ->where('is_read', 0)
+                ->update(['is_read' => 1]);
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function webSsoToken(Request $request): JsonResponse
+    {
+        $userId = (int) $request->input('userId', 0);
+        if ($userId <= 0) {
+            return response()->json(['ok' => false, 'message' => 'userId wajib diisi.'], 400);
+        }
+
+        if (! User::where('id', $userId)->exists()) {
+            return response()->json(['ok' => false, 'message' => 'Akun tidak ditemukan.'], 404);
+        }
+
+        $token = bin2hex(random_bytes(24));
+        DB::table('web_sso_tokens')->insert([
+            'user_id' => $userId,
+            'token' => $token,
+            'expires_at' => now()->addMinutes(5),
+            'created_at' => now(),
+        ]);
+
+        return response()->json(['ok' => true, 'token' => $token], 201);
+    }
+}
