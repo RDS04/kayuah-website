@@ -21,6 +21,8 @@ Route::post('/auth/login', [AuthController::class, 'login']);
 Route::post('/signup', [MobileApiController::class, 'signup']);
 Route::post('/login', [MobileApiController::class, 'login']);
 Route::post('/auth/google/exchange', [MobileApiController::class, 'googleExchange']);
+Route::get('/auth/google/callback', [MobileApiController::class, 'googleCallback']);
+Route::get('/auth/google/status', [MobileApiController::class, 'googleStatus']);
 Route::get('/activities', [MobileApiController::class, 'activitiesIndex']);
 Route::post('/activities', [MobileApiController::class, 'activitiesStore']);
 Route::delete('/activities', [MobileApiController::class, 'activitiesDestroy']);
