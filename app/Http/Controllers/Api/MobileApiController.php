@@ -101,6 +101,12 @@ class MobileApiController extends Controller
 
         $clientId = (string) config('services.google.client_id', env('GOOGLE_CLIENT_ID', ''));
         $clientSecret = (string) env('GOOGLE_CLIENT_SECRET', '');
+        if ($clientSecret === '') {
+            return response()->json([
+                'ok' => false,
+                'message' => 'GOOGLE_CLIENT_SECRET belum diisi di .env server.',
+            ], 500);
+        }
 
         $tokenRes = Http::asForm()->timeout(10)->post('https://oauth2.googleapis.com/token', [
             'code' => $code,
@@ -163,7 +169,10 @@ class MobileApiController extends Controller
         $code = trim((string) $request->query('code', ''));
         $state = trim((string) $request->query('state', ''));
         $errParam = trim((string) $request->query('error', ''));
-        $redirectUri = url('/api/auth/google/callback');
+        $scheme = ($request->isSecure() || str_starts_with((string) config('app.url'), 'https://') || $request->header('X-Forwarded-Proto') === 'https')
+            ? 'https'
+            : $request->getScheme();
+        $redirectUri = $scheme.'://'.$request->getHttpHost().'/api/auth/google/callback';
 
         if ($errParam !== '' || $code === '') {
             if ($state !== '') {
@@ -184,14 +193,15 @@ class MobileApiController extends Controller
         $payload = $exchange->getData(true);
 
         if (! ($payload['ok'] ?? false)) {
+            $errMsg = (string) ($payload['message'] ?? 'Gagal verifikasi akun Google.');
             if ($state !== '') {
                 Cache::put("google_oauth:{$state}", [
                     'status' => 'error',
-                    'message' => $payload['message'] ?? 'Gagal verifikasi akun Google.',
+                    'message' => $errMsg,
                 ], now()->addMinutes(3));
             }
 
-            return response('<html><body><h2>Gagal memverifikasi akun Google.</h2><a href="kayuh://oauth-done">Kembali ke Kayuh</a></body></html>', 500)
+            return response('<html><body style="font-family:sans-serif;padding:24px;"><h2>Gagal memverifikasi akun Google.</h2><p>'.e($errMsg).'</p><a href="kayuh://oauth-done">Kembali ke Kayuh</a></body></html>', 500)
                 ->header('Content-Type', 'text/html; charset=utf-8');
         }
 
