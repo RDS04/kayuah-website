@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 
@@ -226,6 +227,47 @@ class AuthController extends Controller
                 'role' => 'user',
                 'password' => null,
             ]);
+        }
+
+        Auth::login($user, true);
+        $request->session()->regenerate();
+        $this->issueApiToken($request);
+
+        return redirect()->intended(
+            $user->isAdmin() ? route('admin.dashboard') : route('home')
+        );
+    }
+
+    /**
+     * Login otomatis dari aplikasi APK KAYUAH memakai token sekali pakai.
+     */
+    public function ssoLogin(Request $request): RedirectResponse
+    {
+        $token = trim((string) $request->query('token', ''));
+        if ($token === '') {
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Token login otomatis tidak ditemukan.']);
+        }
+
+        $row = DB::table('web_sso_tokens')
+            ->where('token', $token)
+            ->whereNull('used_at')
+            ->where('expires_at', '>', now())
+            ->first();
+
+        if (! $row) {
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Link login otomatis sudah kedaluwarsa atau sudah digunakan. Silakan buka ulang dari aplikasi KAYUAH.']);
+        }
+
+        DB::table('web_sso_tokens')
+            ->where('id', $row->id)
+            ->update(['used_at' => now()]);
+
+        $user = User::find($row->user_id);
+        if (! $user) {
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Akun pengguna tidak ditemukan.']);
         }
 
         Auth::login($user, true);

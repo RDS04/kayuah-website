@@ -10,6 +10,7 @@ Route::view('/', 'welcome')->name('welcome');
 // Splash animasi KAYUAH + login user biasa & admin
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/sso-login', [AuthController::class, 'ssoLogin'])->name('sso.login');
 Route::post('/auth/google', [AuthController::class, 'googleLogin'])->name('auth.google');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
