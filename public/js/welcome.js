@@ -823,22 +823,35 @@
         var fbStatus = $("#fbStatus");
         var fbSubmit = $("#fbSubmit");
 
-        function paintStars(val) {
-          fbRatingInput.value = String(val);
-          if (fbRatingText) fbRatingText.textContent = val + " / 5 Bintang";
+        function paintStars(val, commit) {
+          if (commit !== false) {
+            fbRatingInput.value = String(val);
+            if (fbRatingText) fbRatingText.textContent = val + " / 5 Bintang";
+          }
           fbStars.forEach(function (btn) {
             var n = Number(btn.getAttribute("data-star"));
-            btn.style.color = n <= val ? "#D94F1E" : "#B8C0B9";
-            btn.style.borderColor = n <= val ? "#D94F1E" : "var(--line)";
-            btn.style.background = n <= val ? "rgba(217,79,30,0.08)" : "transparent";
+            var active = n <= val;
+            btn.style.color = active ? "#D94F1E" : "#9CA39D";
+            btn.style.borderColor = active ? "#D94F1E" : "#D6DCD7";
+            btn.style.background = active ? "rgba(217,79,30,0.12)" : "#F2F4F2";
+            btn.textContent = active ? "★" : "☆";
           });
         }
-        paintStars(5);
+        paintStars(5, true);
         fbStars.forEach(function (btn) {
           btn.addEventListener("click", function () {
-            paintStars(Number(btn.getAttribute("data-star")));
+            paintStars(Number(btn.getAttribute("data-star")), true);
+          });
+          btn.addEventListener("mouseenter", function () {
+            paintStars(Number(btn.getAttribute("data-star")), false);
           });
         });
+        var fbStarsWrap = $("#fbStars");
+        if (fbStarsWrap) {
+          fbStarsWrap.addEventListener("mouseleave", function () {
+            paintStars(Number(fbRatingInput.value || 5), false);
+          });
+        }
 
         fbForm.addEventListener("submit", function (e) {
           e.preventDefault();
