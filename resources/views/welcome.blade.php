@@ -428,11 +428,10 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
   <section class="section device-sec" id="perangkat">
     <div class="wrap">
       <div class="sec-head reveal" style="max-width:760px">
-        <span class="tag">Perangkat Kayuah</span>
-        <h2>Perekam rute di setang, <span class="dev-outline">tanpa ribet</span><span class="proto-badge">Rencana /
-            Prototipe</span></h2>
-        <p>Perangkat perekam rute berbasis ESP32-S3 yang dipasang lurus di setang sepeda: casing oranye Kayuah, sisi
-          bersih tanpa lubang dan tanpa kabel warna-warni, layar besar menampilkan peta offline, dan data tersinkron ke
+        <span class="tag">Perangkat JEJAK by Kayuah</span>
+        <h2>JEJAK by Kayuah di setang, <span class="dev-outline">tanpa ribet</span><span class="proto-badge">Perangkat Kayuah</span></h2>
+        <p>Perangkat perekam rute <strong>JEJAK by Kayuah</strong> yang dipasang lurus di setang sepeda: casing oranye Kayuah, sisi
+          bersih tanpa kabel warna-warni, layar besar menampilkan peta offline, dan data tersinkron ke
           aplikasi lewat Bluetooth. Geser perangkatnya untuk memutar, ketuk titik kuning untuk melihat isinya.</p>
       </div>
 
@@ -479,7 +478,7 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
                         <i>3</i>
                       </span>
-                      <span class="apk-dev-pill">Kayuh-R4</span>
+                      <span class="apk-dev-pill">JEJAK</span>
                     </div>
                   </div>
                   <div class="apk-modes" aria-hidden="true">
@@ -552,7 +551,7 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
                   <b>APLIKASI KAYUAH (APK)</b><br>
                   Peta&nbsp;&nbsp;&nbsp;: Offline SQLite &amp; Mapbox<br>
                   GPS&nbsp;&nbsp;&nbsp;&nbsp;: Latar belakang aktif<br>
-                  Sync&nbsp;&nbsp;&nbsp;: MySQL &amp; BLE Kayuh-R4<br>
+                  Sync&nbsp;&nbsp;&nbsp;: MySQL &amp; BLE JEJAK by Kayuah<br>
                   Mode&nbsp;&nbsp;&nbsp;: Sepeda &middot; Lari &middot; Jalan
                 </div>
                 <div class="back-mount" aria-hidden="true"></div>
@@ -586,7 +585,7 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
             <span class="tag">Spesifikasi rencana</span>
             <h3>Isi perangkatnya</h3>
             <ul class="spec-list">
-              <li><span>Otak</span><b>ESP32-S3</b></li>
+              <li><span>Perangkat</span><b>JEJAK by Kayuah</b></li>
               <li><span>Layar</span><b>3,5 inci portrait</b></li>
               <li><span>GPS</span><b>NEO-M8N</b></li>
               <li><span>Penyimpanan</span><b>microSD</b></li>
@@ -855,7 +854,7 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
             <li>Semua fitur Gratis</li>
             <li>Peta offline seluruh Sumatera Barat</li>
             <li>Analisis rute &amp; segmen lanjutan</li>
-            <li>Sinkronisasi perangkat ESP32-S3</li>
+            <li>Sinkronisasi perangkat JEJAK by Kayuah</li>
             <li>Dashboard admin web &amp; ekspor data</li>
             <li>Template bagikan rute eksklusif</li>
           </ul>
@@ -926,7 +925,7 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
           <h4>Perusahaan</h4>
           <ul>
             <li><a href="#atas">Tentang KAYUAH</a></li>
-            <li><a href="#perangkat">Perangkat ESP32-S3</a></li>
+            <li><a href="#perangkat">JEJAK by Kayuah</a></li>
             <li><a href="#fitur">Dashboard Admin</a></li>
           </ul>
         </div>

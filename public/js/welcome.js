@@ -158,9 +158,9 @@
           points: ["Template gambar tegas dan profesional", "Peta rute, jarak, kecepatan, kalori dalam satu gambar", "Bagikan langsung dari layar detail aktivitas"]
         },
         {
-          icon: "chip", color: "var(--green)", title: "Perangkat ESP32-S3",
+          icon: "chip", color: "var(--green)", title: "JEJAK by Kayuah",
           short: "Perekam rute khusus di setang, sinkron via Bluetooth.",
-          detail: "KAYUAH dirancang terhubung dengan perekam rute ESP32-S3: GPS dan microSD di perangkat, layar besar di setang, lalu data disinkronkan ke aplikasi lewat Bluetooth Low Energy.",
+          detail: "KAYUAH terhubung langsung dengan perangkat JEJAK by Kayuah: GPS dan microSD di perangkat, layar besar di setang, lalu data disinkronkan ke aplikasi lewat Bluetooth Low Energy.",
           points: ["Rekam tanpa menguras baterai HP", "Sinkronisasi BLE setelah perjalanan", "Peta offline di perangkat untuk navigasi"]
         },
         {
@@ -222,7 +222,7 @@
         premium:
           '<span class="tag">Premium · contoh</span>' +
           '<h3 id="modalTitle">KAYUAH Premium</h3>' +
-          '<p>Paket Premium contoh seharga Rp19 ribu per bulan membuka peta seluruh Sumatera Barat, analisis lanjutan, sinkronisasi ESP32-S3, dan dashboard admin web.</p>' +
+          '<p>Paket Premium contoh seharga Rp19 ribu per bulan membuka peta seluruh Sumatera Barat, analisis lanjutan, sinkronisasi perangkat JEJAK by Kayuah, dan dashboard admin web.</p>' +
           '<ul><li>Batalkan kapan saja</li><li>Fitur inti tetap gratis selamanya</li><li>Harga masih contoh untuk preview</li></ul>' +
           '<button class="btn btn-orange" id="premiumBtn">Mulai Premium (Simulasi)</button>',
         login:
@@ -755,8 +755,8 @@
           a: "Sepeda, Lari, Jalan, Motor, dan Mobil. Setiap mode punya ambang auto-pause dan perhitungan kalori sendiri, jadi data kecepatan dan energimu tetap masuk akal."
         },
         {
-          q: "Apa itu perangkat ESP32-S3?",
-          a: "Perekam rute khusus berbasis ESP32-S3 dengan GPS dan microSD yang dipasang di setang, lengkap dengan peta offline. Setelah perjalanan, datanya disinkronkan ke KAYUAH lewat Bluetooth."
+          q: "Apa itu perangkat JEJAK by Kayuah?",
+          a: "Perekam rute khusus JEJAK by Kayuah dengan GPS dan microSD yang dipasang di setang, lengkap dengan peta offline. Setelah perjalanan, datanya disinkronkan ke KAYUAH lewat Bluetooth."
         },
         {
           q: "Apakah KAYUAH gratis?",
