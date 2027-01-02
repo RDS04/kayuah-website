@@ -120,21 +120,43 @@
         attribution: '© OpenStreetMap contributors',
         maxZoom: 19
       });
+      var esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '© Esri, Maxar, Earthstar Geographics',
+        maxZoom: 19
+      });
       var mbCustom = token ? L.tileLayer('https://api.mapbox.com/styles/v1/pirex/c1rm0b9glfmepntk9voqs5tjm/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(token), {
         attribution: '© Mapbox © OpenStreetMap contributors',
+        maxNativeZoom: 19,
         maxZoom: 20
       }) : osmFallback;
       var mbSatellite = token ? L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(token), {
         attribution: '© Mapbox © Maxar © OpenStreetMap contributors',
+        maxNativeZoom: 19,
         maxZoom: 20
-      }) : osmFallback;
+      }) : esriSatellite;
       var mbStreets = token ? L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(token), {
         attribution: '© Mapbox © OpenStreetMap contributors',
+        maxNativeZoom: 19,
         maxZoom: 20
       }) : osmFallback;
       var activeBaseLayer = null;
+      var gmapsCtrlBtn = null;
       var currentStyle = localStorage.getItem('kayuah_map_style') || 'mapbox';
       if (currentStyle !== 'satellite') currentStyle = 'mapbox';
+
+      function syncMapToggleUi() {
+        var toggle = $('user-map-style-toggle');
+        if (toggle) {
+          toggle.querySelectorAll('[data-map-style]').forEach(function (btn) {
+            var isActive = btn.getAttribute('data-map-style') === currentStyle;
+            btn.classList.toggle('secondary', !isActive);
+          });
+        }
+        if (gmapsCtrlBtn) {
+          gmapsCtrlBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>' + (currentStyle === 'satellite' ? 'Peta' : 'Satelit') + '</span>';
+          gmapsCtrlBtn.title = currentStyle === 'satellite' ? 'Ubah ke tampilan Peta' : 'Ubah ke tampilan Satelit';
+        }
+      }
 
       function applyMapStyle(style) {
         currentStyle = style === 'satellite' ? 'satellite' : 'mapbox';
@@ -144,13 +166,7 @@
         }
         activeBaseLayer = currentStyle === 'satellite' ? mbSatellite : mbCustom;
         activeBaseLayer.addTo(map);
-        var toggle = $('user-map-style-toggle');
-        if (toggle) {
-          toggle.querySelectorAll('[data-map-style]').forEach(function (btn) {
-            var isActive = btn.getAttribute('data-map-style') === currentStyle;
-            btn.classList.toggle('secondary', !isActive);
-          });
-        }
+        syncMapToggleUi();
       }
 
       mbCustom.on('tileerror', function () {
@@ -166,11 +182,29 @@
         osmFallback.addTo(map);
       });
       mbSatellite.on('tileerror', function () {
-        if (activeBaseLayer !== mbSatellite) return;
+        if (activeBaseLayer !== mbSatellite || mbSatellite === esriSatellite) return;
         map.removeLayer(mbSatellite);
-        activeBaseLayer = osmFallback;
-        osmFallback.addTo(map);
+        activeBaseLayer = esriSatellite;
+        esriSatellite.addTo(map);
       });
+
+      var GmapsLayerControl = L.Control.extend({
+        options: { position: 'bottomleft' },
+        onAdd: function () {
+          var div = L.DomUtil.create('div', 'leaflet-bar');
+          var btn = L.DomUtil.create('button', '', div);
+          btn.type = 'button';
+          btn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:7px 11px;background:#fff;color:#1F2937;border:0;border-radius:4px;font:600 12px/1 sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.22)';
+          gmapsCtrlBtn = btn;
+          L.DomEvent.disableClickPropagation(div);
+          L.DomEvent.on(btn, 'click', function () {
+            applyMapStyle(currentStyle === 'satellite' ? 'mapbox' : 'satellite');
+          });
+          syncMapToggleUi();
+          return div;
+        }
+      });
+      map.addControl(new GmapsLayerControl());
 
       var toggleEl = $('user-map-style-toggle');
       if (toggleEl) {
@@ -249,6 +283,10 @@
       attribution: '© OpenStreetMap contributors',
       maxZoom: 19
     });
+    var esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '© Esri, Maxar, Earthstar Geographics',
+      maxZoom: 19
+    });
     var mbCustom = token ? L.tileLayer('https://api.mapbox.com/styles/v1/pirex/c1rm0b9glfmepntk9voqs5tjm/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(token), {
       attribution: '© Mapbox © OpenStreetMap contributors',
       maxNativeZoom: 19,
@@ -258,7 +296,7 @@
       attribution: '© Mapbox © Maxar © OpenStreetMap contributors',
       maxNativeZoom: 19,
       maxZoom: 20
-    }) : osmFallback;
+    }) : esriSatellite;
     var mbStreets = token ? L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(token), {
       attribution: '© Mapbox © OpenStreetMap contributors',
       maxNativeZoom: 19,
@@ -267,19 +305,27 @@
 
     detailMap = L.map(containerId, { zoomControl: true });
     var activeLayer = null;
+    var gmapsDetailBtn = null;
     var style = localStorage.getItem('kayuah_map_style') === 'satellite' ? 'satellite' : 'mapbox';
-    function setStyle(s) {
-      style = s === 'satellite' ? 'satellite' : 'mapbox';
-      localStorage.setItem('kayuah_map_style', style);
-      if (activeLayer && detailMap.hasLayer(activeLayer)) detailMap.removeLayer(activeLayer);
-      activeLayer = style === 'satellite' ? mbSatellite : mbCustom;
-      activeLayer.addTo(detailMap);
+    function syncDetailToggleUi() {
       var tg = $(toggleId);
       if (tg) {
         tg.querySelectorAll('[data-map-style]').forEach(function (btn) {
           btn.classList.toggle('secondary', btn.getAttribute('data-map-style') !== style);
         });
       }
+      if (gmapsDetailBtn) {
+        gmapsDetailBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>' + (style === 'satellite' ? 'Peta' : 'Satelit') + '</span>';
+        gmapsDetailBtn.title = style === 'satellite' ? 'Ubah ke tampilan Peta' : 'Ubah ke tampilan Satelit';
+      }
+    }
+    function setStyle(s) {
+      style = s === 'satellite' ? 'satellite' : 'mapbox';
+      localStorage.setItem('kayuah_map_style', style);
+      if (activeLayer && detailMap.hasLayer(activeLayer)) detailMap.removeLayer(activeLayer);
+      activeLayer = style === 'satellite' ? mbSatellite : mbCustom;
+      activeLayer.addTo(detailMap);
+      syncDetailToggleUi();
     }
     mbCustom.on('tileerror', function () {
       if (activeLayer !== mbCustom) return;
@@ -294,11 +340,28 @@
       osmFallback.addTo(detailMap);
     });
     mbSatellite.on('tileerror', function () {
-      if (activeLayer !== mbSatellite) return;
+      if (activeLayer !== mbSatellite || mbSatellite === esriSatellite) return;
       detailMap.removeLayer(mbSatellite);
-      activeLayer = osmFallback;
-      osmFallback.addTo(detailMap);
+      activeLayer = esriSatellite;
+      esriSatellite.addTo(detailMap);
     });
+    var GmapsDetailControl = L.Control.extend({
+      options: { position: 'bottomleft' },
+      onAdd: function () {
+        var div = L.DomUtil.create('div', 'leaflet-bar');
+        var btn = L.DomUtil.create('button', '', div);
+        btn.type = 'button';
+        btn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:7px 11px;background:#fff;color:#1F2937;border:0;border-radius:4px;font:600 12px/1 sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.22)';
+        gmapsDetailBtn = btn;
+        L.DomEvent.disableClickPropagation(div);
+        L.DomEvent.on(btn, 'click', function () {
+          setStyle(style === 'satellite' ? 'mapbox' : 'satellite');
+        });
+        syncDetailToggleUi();
+        return div;
+      }
+    });
+    detailMap.addControl(new GmapsDetailControl());
     setStyle(style);
     var tgEl = $(toggleId);
     if (tgEl) {
@@ -319,8 +382,8 @@
     return '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:.85rem 0 .45rem">' +
       '<span style="font-size:.82rem;font-weight:700;color:var(--muted)">Peta Rute</span>' +
       '<div id="user-detail-map-style-toggle" style="display:flex;gap:.35rem">' +
-      '<button type="button" class="btn small" data-map-style="mapbox">Mapbox</button>' +
-      '<button type="button" class="btn small secondary" data-map-style="satellite">Satelit</button>' +
+      '<button type="button" class="btn small" data-map-style="mapbox" style="display:inline-flex;align-items:center;gap:.3rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Mapbox</button>' +
+      '<button type="button" class="btn small secondary" data-map-style="satellite" style="display:inline-flex;align-items:center;gap:.3rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Satelit</button>' +
       '</div></div>' +
       '<div id="user-detail-map" style="height:260px;border-radius:12px;border:1px solid var(--border);overflow:hidden"></div>' +
       '<p class="sample-note" style="margin-top:.45rem">Garis rute dilihat dari atas · hijau = mulai, hitam = selesai.</p>';

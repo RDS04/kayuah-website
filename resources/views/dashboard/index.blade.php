@@ -243,8 +243,14 @@
                 <div class="head" style="flex-wrap:wrap;gap:.8rem">
                     <h3>Rute aktivitas di Padang (dilihat dari atas)</h3>
                     <div class="map-style-toggle" id="admin-map-style-toggle" role="group" aria-label="Tampilan peta" style="display:flex;gap:.4rem">
-                        <button type="button" class="btn small" data-map-style="mapbox">Mapbox</button>
-                        <button type="button" class="btn small secondary" data-map-style="satellite">Satelit</button>
+                        <button type="button" class="btn small" data-map-style="mapbox" style="display:inline-flex;align-items:center;gap:.35rem">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                            Mapbox
+                        </button>
+                        <button type="button" class="btn small secondary" data-map-style="satellite" style="display:inline-flex;align-items:center;gap:.35rem">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                            Satelit
+                        </button>
                     </div>
                 </div>
                 <div id="map"></div>
