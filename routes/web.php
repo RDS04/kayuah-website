@@ -3,27 +3,46 @@
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-// Helper pencatat metrik kunjungan & unduhan APK
-$incrementSiteMetric = static function (string $key): void {
+// Helper pencatat metrik unik per akun / pengunjung (tidak dihitung ganda)
+$incrementSiteMetric = static function (Request $request, string $key): void {
+    $cookieFlag = 'kayuh_counted_'.$key;
+    if ($request->cookie($cookieFlag) === '1') {
+        return;
+    }
+
+    $vid = trim((string) $request->cookie('kayuh_vid', ''));
+    if ($vid === '') {
+        $vid = bin2hex(random_bytes(16));
+        Cookie::queue(Cookie::forever('kayuh_vid', $vid));
+    }
+    Cookie::queue(Cookie::forever($cookieFlag, '1'));
+
+    $visitorKey = Auth::check() ? 'user:'.Auth::id() : 'guest:'.$vid;
+
     try {
-        DB::statement(
-            'INSERT INTO site_metrics (metric_key, metric_value, updated_at) VALUES (?, 1, NOW()) '
-            .'ON DUPLICATE KEY UPDATE metric_value = metric_value + 1, updated_at = NOW()',
-            [$key]
+        $inserted = DB::affectingStatement(
+            'INSERT IGNORE INTO site_metric_events (metric_key, visitor_key, created_at) VALUES (?, ?, NOW())',
+            [$key, $visitorKey]
         );
+        if ($inserted > 0) {
+            DB::statement(
+                'INSERT INTO site_metrics (metric_key, metric_value, updated_at) VALUES (?, 1, NOW()) '
+                .'ON DUPLICATE KEY UPDATE metric_value = metric_value + 1, updated_at = NOW()',
+                [$key]
+            );
+        }
     } catch (\Throwable) {
     }
 };
 
 // Landing page KAYUAH
 Route::get('/', function (Request $request) use ($incrementSiteMetric) {
-    if (! $request->session()->has('counted_visit')) {
-        $request->session()->put('counted_visit', true);
-        $incrementSiteMetric('website_visits');
-    }
+    $incrementSiteMetric($request, 'website_visits');
 
     $landingSlides = collect();
     try {
@@ -39,10 +58,10 @@ Route::get('/', function (Request $request) use ($incrementSiteMetric) {
 })->name('welcome');
 
 // Unduh file APK Android KAYUAH
-Route::get('/unduh-apk', function () use ($incrementSiteMetric) {
+Route::get('/unduh-apk', function (Request $request) use ($incrementSiteMetric) {
     $path = public_path('downloads/kayuah.apk');
     abort_unless(is_file($path), 404, 'File APK belum tersedia di server.');
-    $incrementSiteMetric('apk_downloads');
+    $incrementSiteMetric($request, 'apk_downloads');
 
     return response()->download($path, 'kayuah.apk', [
         'Content-Type' => 'application/vnd.android.package-archive',
