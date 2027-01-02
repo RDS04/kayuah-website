@@ -189,6 +189,20 @@ class AdminController extends Controller
             $query->where('user_messages.type', $type);
         }
 
+        $status = trim((string) $request->query('status', ''));
+        if ($status === 'unread') {
+            $query->where('user_messages.is_read', 0);
+        } elseif ($status === 'read') {
+            $query->where('user_messages.is_read', 1);
+        }
+
+        if ($userFilter = trim((string) $request->query('user', ''))) {
+            $query->where(function ($q) use ($userFilter) {
+                $q->where('users.name', 'like', "%{$userFilter}%")
+                    ->orWhere('users.email', 'like', "%{$userFilter}%");
+            });
+        }
+
         if ($search = trim((string) $request->query('search', ''))) {
             $query->where(function ($q) use ($search) {
                 $q->where('user_messages.title', 'like', "%{$search}%")

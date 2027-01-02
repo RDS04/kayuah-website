@@ -333,10 +333,15 @@
     return { device_connected: 'Perangkat', follow: 'Pengikut', activity: 'Aktivitas' }[type] || type;
   }
   function loadMessages() {
-    var p = new URLSearchParams({ per_page: '50' });
+    var p = new URLSearchParams({ per_page: '100' });
     var t = $('f-msg-type') ? $('f-msg-type').value : '';
+    var st = $('f-msg-status') ? $('f-msg-status').value : '';
+    var usr = $('f-msg-user') ? $('f-msg-user').value.trim() : '';
+    var q = $('f-msg-search') ? $('f-msg-search').value.trim() : '';
     if (t) p.set('type', t);
-    if (state.search) p.set('search', state.search);
+    if (st) p.set('status', st);
+    if (usr) p.set('user', usr);
+    if (q || state.search) p.set('search', q || state.search);
     return api('/admin/messages?' + p.toString()).then(function (res) {
       $('messages-body').innerHTML = res.data.length ? res.data.map(function (m) {
         return '<tr><td><b>' + esc(m.user_name) + '</b><br><small style="color:var(--muted)">' + esc(m.user_email) + '</small></td>' +
@@ -345,10 +350,25 @@
           '<td>' + esc(m.body) + '</td>' +
           '<td>' + (m.is_read ? 'Dibaca' : '<b>Belum dibaca</b>') + '</td>' +
           '<td>' + dateTime(m.created_at) + '</td></tr>';
-      }).join('') : '<tr><td colspan="6" class="loading">Belum ada notifikasi dari aplikasi.</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="loading">Tidak ada notifikasi yang cocok dengan filter.</td></tr>';
     });
   }
+  var msgTimer = null;
+  function scheduleLoadMessages() {
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(loadMessages, 220);
+  }
   if ($('f-msg-type')) $('f-msg-type').addEventListener('change', loadMessages);
+  if ($('f-msg-status')) $('f-msg-status').addEventListener('change', loadMessages);
+  if ($('f-msg-user')) $('f-msg-user').addEventListener('input', scheduleLoadMessages);
+  if ($('f-msg-search')) $('f-msg-search').addEventListener('input', scheduleLoadMessages);
+  if ($('f-msg-reset')) $('f-msg-reset').addEventListener('click', function () {
+    if ($('f-msg-type')) $('f-msg-type').value = '';
+    if ($('f-msg-status')) $('f-msg-status').value = '';
+    if ($('f-msg-user')) $('f-msg-user').value = '';
+    if ($('f-msg-search')) $('f-msg-search').value = '';
+    loadMessages();
+  });
 
   /* ---------- Detail aktivitas (drawer + garis rute dari atas) ---------- */
   function bindRows(root) {

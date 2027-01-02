@@ -254,8 +254,19 @@
         {{-- NOTIFIKASI & PESAN APLIKASI --}}
         <section class="section" id="section-notifikasi">
             <div class="panel">
-                <div class="head">
+                <div class="head" style="flex-wrap:wrap;gap:.8rem">
                     <h3>Notifikasi &amp; Aktivitas Pesan Aplikasi</h3>
+                </div>
+                <div class="filters" style="margin-bottom:1rem;box-shadow:none">
+                    <input type="search" id="f-msg-search" placeholder="Cari judul atau isi pesan…">
+                    <input type="search" id="f-msg-user" placeholder="Cari nama / email pengguna…">
+                    <label>Status
+                        <select id="f-msg-status">
+                            <option value="">Semua status</option>
+                            <option value="unread">Belum dibaca</option>
+                            <option value="read">Dibaca</option>
+                        </select>
+                    </label>
                     <label>Jenis
                         <select id="f-msg-type">
                             <option value="">Semua jenis</option>
@@ -264,6 +275,7 @@
                             <option value="activity">Pencapaian aktivitas</option>
                         </select>
                     </label>
+                    <button class="btn small secondary" id="f-msg-reset" type="button">Reset</button>
                 </div>
                 <div style="overflow:auto;max-height:68vh">
                     <table>
