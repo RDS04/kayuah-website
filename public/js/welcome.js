@@ -755,19 +755,26 @@
 
       /* Tombol fisik perangkat */
       var devRecording = false;
-      $("#devBtnRec").addEventListener("click", function () {
-        devRecording = !devRecording;
-        devSec.classList.toggle("recording", devRecording);
-        $("#devRecChip").textContent = devRecording ? "\u25CF MEREKAM" : "\u25CF SIAP";
-        this.innerHTML = devRecording ? "\u25A0 STOP" : "\u25CF REKAM";
-        toast(devRecording ? "Perangkat mulai merekam rute (simulasi)." : "Rekaman berhenti dan tersimpan di microSD (simulasi).");
-      });
-      $("#devBtnPage").addEventListener("click", function () {
-        toast("Tombol HALAMAN: berganti tampilan peta, data, dan statistik (simulasi).");
-      });
-      $("#devBtnMenu").addEventListener("click", function () {
-        toast("Tombol MENU: pengaturan perangkat dan sinkronisasi (simulasi).");
-      });
+      var devBtnRec = $("#devBtnRec"), devBtnPage = $("#devBtnPage"), devBtnMenu = $("#devBtnMenu");
+      if (devBtnRec) {
+        devBtnRec.addEventListener("click", function () {
+          devRecording = !devRecording;
+          devSec.classList.toggle("recording", devRecording);
+          if ($("#devRecChip")) $("#devRecChip").textContent = devRecording ? "\u25CF MEREKAM" : "\u25CF SIAP";
+          this.innerHTML = devRecording ? "\u25A0 STOP" : "\u25CF REKAM";
+          toast(devRecording ? "Perangkat mulai merekam rute (simulasi)." : "Rekaman berhenti dan tersimpan di microSD (simulasi).");
+        });
+      }
+      if (devBtnPage) {
+        devBtnPage.addEventListener("click", function () {
+          toast("Tombol HALAMAN: berganti tampilan peta, data, dan statistik (simulasi).");
+        });
+      }
+      if (devBtnMenu) {
+        devBtnMenu.addEventListener("click", function () {
+          toast("Tombol MENU: pengaturan perangkat dan sinkronisasi (simulasi).");
+        });
+      }
 
       /* Simulasi hubungkan */
       var connectBtn = $("#connectBtn"), connectStatus = $("#connectStatus"), connectInfo = $("#connectInfo");
