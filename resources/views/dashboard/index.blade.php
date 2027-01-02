@@ -72,6 +72,13 @@
                 <span class="nav-label">Notifikasi</span>
                 <span class="nav-pill hidden" id="nav-badge-messages">0</span>
             </button>
+            <button class="nav-item" data-section="galeri" title="Galeri Landing">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <span class="nav-label">Galeri Landing</span>
+            </button>
             <div class="sidebar-group" aria-hidden="true" style="margin-top:.55rem">Sistem</div>
             <button class="nav-item" data-section="api" title="API">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -265,6 +272,38 @@
                         </tr></thead>
                         <tbody id="messages-body"><tr><td colspan="6" class="loading">Memuat dari API…</td></tr></tbody>
                     </table>
+                </div>
+            </div>
+        </section>
+
+        {{-- GALERI LANDING --}}
+        <section class="section" id="section-galeri">
+            <div class="grid-2" style="grid-template-columns:1fr 1.3fr">
+                <div class="panel">
+                    <h3>Tambah Foto &amp; Tulisan Landing Page</h3>
+                    <p style="color:var(--muted);font-size:.9rem;margin:0 0 1rem">
+                        Foto dan tulisan yang diunggah di sini langsung tampil pada bagian Peta Offline di landing page (bisa digeser &amp; berganti otomatis seperti tumpukan kartu).
+                    </p>
+                    <form id="galeri-form">
+                        <div class="field">
+                            <label for="g-title">Judul Foto</label>
+                            <input type="text" id="g-title" name="title" placeholder="Contoh: Pantai Padang — rute favorit pesepeda kota" required>
+                        </div>
+                        <div class="field">
+                            <label for="g-subtitle">Keterangan</label>
+                            <input type="text" id="g-subtitle" name="subtitle" placeholder="Contoh: Jalur ini tetap terekam mulus walau sinyal hilang.">
+                        </div>
+                        <div class="field">
+                            <label for="g-image">Pilih Gambar (JPG / PNG / WEBP, maks 5 MB)</label>
+                            <input type="file" id="g-image" name="image" accept="image/*" required style="width:100%;padding:.55rem;border:1px solid var(--border);border-radius:10px;background:#fff">
+                        </div>
+                        <div id="galeri-msg" style="font-size:.88rem;margin-bottom:.8rem"></div>
+                        <button class="btn" type="submit" id="galeri-submit">Simpan ke Landing Page</button>
+                    </form>
+                </div>
+                <div class="panel">
+                    <h3>Daftar Foto Landing Page</h3>
+                    <div id="galeri-list"><div class="loading">Memuat galeri…</div></div>
                 </div>
             </div>
         </section>

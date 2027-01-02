@@ -235,6 +235,80 @@ class AdminController extends Controller
         );
     }
 
+    /** Daftar foto & tulisan galeri landing page. */
+    public function landingSlides(): JsonResponse
+    {
+        $slides = DB::table('landing_slides')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get()
+            ->map(function ($s) {
+                $s->image_url = asset(ltrim((string) $s->image_path, '/'));
+
+                return $s;
+            });
+
+        return response()->json(['data' => $slides]);
+    }
+
+    /** Tambah foto & tulisan baru untuk landing page. */
+    public function storeLandingSlide(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:180'],
+            'subtitle' => ['nullable', 'string', 'max:320'],
+            'image' => ['required', 'image', 'max:5120'],
+        ], [
+            'title.required' => 'Judul wajib diisi.',
+            'image.required' => 'Gambar wajib dipilih.',
+            'image.image' => 'File harus berupa gambar (JPG, PNG, WEBP).',
+            'image.max' => 'Ukuran gambar maksimal 5 MB.',
+        ]);
+
+        $file = $request->file('image');
+        $dir = public_path('uploads/landing-slides');
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        $filename = uniqid('slide_', true).'.'.$file->getClientOriginalExtension();
+        $file->move($dir, $filename);
+        $relativePath = 'uploads/landing-slides/'.$filename;
+
+        $id = DB::table('landing_slides')->insertGetId([
+            'title' => $data['title'],
+            'subtitle' => $data['subtitle'] ?? '',
+            'image_path' => $relativePath,
+            'sort_order' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $slide = DB::table('landing_slides')->where('id', $id)->first();
+        if ($slide) {
+            $slide->image_url = asset($relativePath);
+        }
+
+        return response()->json(['message' => 'Slide landing berhasil ditambahkan.', 'data' => $slide], 201);
+    }
+
+    /** Hapus foto & tulisan dari landing page. */
+    public function destroyLandingSlide(int $id): JsonResponse
+    {
+        $slide = DB::table('landing_slides')->where('id', $id)->first();
+        if (! $slide) {
+            return response()->json(['message' => 'Slide tidak ditemukan.'], 404);
+        }
+
+        $fullPath = public_path(ltrim((string) $slide->image_path, '/'));
+        if (is_file($fullPath)) {
+            @unlink($fullPath);
+        }
+
+        DB::table('landing_slides')->where('id', $id)->delete();
+
+        return response()->json(['message' => 'Slide landing dihapus.']);
+    }
+
     /** Ekspor CSV aktivitas sesuai filter yang sama. */
     public function exportCsv(Request $request): StreamedResponse
     {

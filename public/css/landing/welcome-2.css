@@ -55,6 +55,43 @@
       box-shadow: var(--shadow)
     }
 
+    .map-stack {
+      position: relative;
+      height: 430px;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .map-slide {
+      position: absolute;
+      inset: 0;
+      transition: transform .44s cubic-bezier(.22, 1, .36, 1), opacity .36s ease;
+      cursor: grab;
+      will-change: transform, opacity;
+    }
+
+    .map-slide:active { cursor: grabbing; }
+    .map-slide[data-pos="0"] { z-index: 3; transform: translate(0, 0) scale(1); opacity: 1; }
+    .map-slide[data-pos="1"] { z-index: 2; transform: translate(0, 8px) scale(.96); opacity: .9; pointer-events: none; }
+    .map-slide[data-pos="2"] { z-index: 1; transform: translate(0, 14px) scale(.92); opacity: 0; pointer-events: none; }
+    .map-slide.is-leaving-left { transform: translate(-115%, -10px) rotate(-7deg) !important; opacity: 0 !important; z-index: 4; }
+    .map-slide.is-leaving-right { transform: translate(115%, -10px) rotate(7deg) !important; opacity: 0 !important; z-index: 4; }
+
+    .map-stack-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 5;
+      background: rgba(18, 24, 20, .82);
+      color: #fff;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      padding: 5px 10px;
+      border: 1px solid rgba(255, 255, 255, .22);
+      pointer-events: none;
+    }
+
     .map-photo img {
       height: 430px;
       width: 100%;

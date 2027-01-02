@@ -393,13 +393,28 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
   <!-- ============ PETA OFFLINE ============ -->
   <section class="section" id="peta-offline">
     <div class="wrap map-grid">
-      <figure class="map-photo reveal" style="margin:0">
-        <img
-          src="{{ asset('images/landing/offline-map.jpg') }}"
-          alt="Trotoar dan jalan Pantai Padang di sore hari dengan tulisan PADANG di bukit seberang">
-        <figcaption><b>Pantai Padang — rute favorit pesepeda kota</b>Jalur ini tetap terekam mulus walau sinyal hilang
-          di tengah jalan.</figcaption>
-      </figure>
+      @php
+        $slides = isset($landingSlides) && $landingSlides->isNotEmpty()
+          ? $landingSlides
+          : collect([
+              (object) [
+                'image_path' => 'images/landing/offline-map.jpg',
+                'title' => 'Pantai Padang — rute favorit pesepeda kota',
+                'subtitle' => 'Jalur ini tetap terekam mulus walau sinyal hilang di tengah jalan.',
+              ],
+            ]);
+      @endphp
+      <div class="map-stack reveal" id="mapStack" aria-label="Galeri rute KAYUAH">
+        @foreach ($slides as $idx => $slide)
+          <figure class="map-photo map-slide" data-slide-idx="{{ $idx }}" style="margin:0">
+            <img src="{{ asset(ltrim((string) $slide->image_path, '/')) }}" alt="{{ $slide->title }}">
+            <figcaption><b>{{ $slide->title }}</b>{{ $slide->subtitle }}</figcaption>
+          </figure>
+        @endforeach
+        @if ($slides->count() > 1)
+          <span class="map-stack-badge" id="mapStackBadge">1 / {{ $slides->count() }} · Geser</span>
+        @endif
+      </div>
       <div class="reveal">
         <span class="tag">Peta offline</span>
         <h2 style="font-size:clamp(1.7rem,4vw,2.4rem);font-weight:400;margin:10px 0">Pilih area, unduh sekali, pakai

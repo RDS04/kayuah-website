@@ -2,10 +2,23 @@
 
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // Landing page KAYUAH
-Route::view('/', 'welcome')->name('welcome');
+Route::get('/', function () {
+    $landingSlides = collect();
+    try {
+        $landingSlides = DB::table('landing_slides')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get();
+    } catch (\Throwable) {
+        $landingSlides = collect();
+    }
+
+    return view('welcome', ['landingSlides' => $landingSlides]);
+})->name('welcome');
 
 // Unduh file APK Android KAYUAH
 Route::get('/unduh-apk', function () {

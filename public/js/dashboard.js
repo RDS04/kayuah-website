@@ -99,7 +99,7 @@
   });
 
   var titles = { ringkasan: 'Ringkasan', aktivitas: 'Aktivitas', pengguna: 'Pengguna',
-                 peta: 'Peta / Rute', notifikasi: 'Notifikasi', api: 'API', pengaturan: 'Pengaturan' };
+                 peta: 'Peta / Rute', notifikasi: 'Notifikasi', galeri: 'Galeri Landing', api: 'API', pengaturan: 'Pengaturan' };
   document.querySelectorAll('.nav-item[data-section]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       document.querySelectorAll('.nav-item[data-section]').forEach(function (b) { b.classList.remove('active'); });
@@ -108,10 +108,11 @@
       document.querySelectorAll('.section').forEach(function (s) { s.classList.remove('active'); });
       $('section-' + name).classList.add('active');
       $('page-title').textContent = titles[name];
-      $('filters').style.display = (name === 'api' || name === 'pengaturan') ? 'none' : '';
+      $('filters').style.display = (name === 'api' || name === 'pengaturan' || name === 'galeri') ? 'none' : '';
       if (name === 'peta') { loadMap(); loadOfflineMaps(); }
       if (name === 'pengguna') loadUsers();
       if (name === 'notifikasi') loadMessages();
+      if (name === 'galeri') loadLandingSlides();
       if (mobileMq.matches) closeMobileDrawer(false);
     });
   });
@@ -452,6 +453,65 @@
       URL.revokeObjectURL(a.href);
     });
   });
+
+  /* ---------- Galeri Landing Page ---------- */
+  function loadLandingSlides() {
+    api('/admin/landing-slides').then(function (res) {
+      var list = res.data || [];
+      $('galeri-list').innerHTML = list.length ? list.map(function (s) {
+        return '<div style="display:flex;gap:.9rem;align-items:center;padding:.75rem 0;border-bottom:1px solid #F3EEE5">' +
+          '<img src="' + esc(s.image_url) + '" alt="" style="width:92px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex:none">' +
+          '<div style="flex:1;min-width:0"><b>' + esc(s.title) + '</b><div style="color:var(--muted);font-size:.85rem;margin-top:.15rem">' + esc(s.subtitle || '') + '</div></div>' +
+          '<button type="button" class="btn small secondary" data-del-slide="' + s.id + '" style="color:#B3261E;border-color:#F3C6C2">Hapus</button>' +
+          '</div>';
+      }).join('') : '<div class="loading">Belum ada foto khusus — landing page memakai foto bawaan Pantai Padang.</div>';
+
+      $('galeri-list').querySelectorAll('[data-del-slide]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-del-slide');
+          fetch(API + '/admin/landing-slides/' + encodeURIComponent(id), {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/json' }
+          }).then(function () { loadLandingSlides(); });
+        });
+      });
+    });
+  }
+
+  if ($('galeri-form')) {
+    $('galeri-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var form = e.target;
+      var fd = new FormData(form);
+      var msg = $('galeri-msg');
+      var submitBtn = $('galeri-submit');
+      submitBtn.disabled = true;
+      msg.textContent = 'Mengunggah foto…';
+      msg.style.color = 'var(--muted)';
+      fetch(API + '/admin/landing-slides', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/json' },
+        body: fd
+      }).then(function (r) {
+        return r.json().then(function (data) { return { ok: r.ok, data: data }; });
+      }).then(function (res) {
+        submitBtn.disabled = false;
+        if (!res.ok) {
+          msg.textContent = res.data.message || 'Gagal mengunggah foto.';
+          msg.style.color = '#B3261E';
+          return;
+        }
+        form.reset();
+        msg.textContent = 'Foto & tulisan berhasil ditambahkan ke landing page!';
+        msg.style.color = 'var(--green)';
+        loadLandingSlides();
+      }).catch(function () {
+        submitBtn.disabled = false;
+        msg.textContent = 'Gagal terhubung ke server.';
+        msg.style.color = '#B3261E';
+      });
+    });
+  }
 
   /* ---------- Dokumentasi endpoint ---------- */
   var endpoints = [

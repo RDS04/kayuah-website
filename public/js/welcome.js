@@ -272,6 +272,69 @@
       }
       bindOpenButtons(document);
 
+      // Tumpukan foto galeri landing page: geser manual / otomatis bergantian dari tumpukan
+      var mapStack = $("#mapStack");
+      if (mapStack) {
+        var stackSlides = $$(".map-slide", mapStack);
+        var stackBadge = $("#mapStackBadge");
+        if (stackSlides.length > 1) {
+          var currentTop = 0;
+          var isAnimating = false;
+          var autoTimer = null;
+
+          function layoutStack() {
+            var n = stackSlides.length;
+            stackSlides.forEach(function (el, idx) {
+              var rel = (idx - currentTop + n) % n;
+              el.setAttribute("data-pos", rel === 0 ? "0" : rel === 1 ? "1" : "2");
+            });
+            if (stackBadge) stackBadge.textContent = (currentTop + 1) + " / " + n + " · Geser";
+          }
+
+          function advanceStack(dir) {
+            if (isAnimating) return;
+            isAnimating = true;
+            var front = stackSlides[currentTop];
+            var cls = dir < 0 ? "is-leaving-left" : "is-leaving-right";
+            front.classList.add(cls);
+            setTimeout(function () {
+              front.classList.remove(cls);
+              currentTop = (currentTop + 1) % stackSlides.length;
+              layoutStack();
+              isAnimating = false;
+            }, 340);
+          }
+
+          function startAuto() {
+            clearInterval(autoTimer);
+            autoTimer = setInterval(function () { advanceStack(-1); }, 4500);
+          }
+
+          var dragStartX = null;
+          mapStack.addEventListener("pointerdown", function (e) {
+            dragStartX = e.clientX;
+            clearInterval(autoTimer);
+          });
+          mapStack.addEventListener("pointerup", function (e) {
+            if (dragStartX === null) return;
+            var dx = e.clientX - dragStartX;
+            dragStartX = null;
+            if (Math.abs(dx) > 36) advanceStack(dx < 0 ? -1 : 1);
+            else advanceStack(-1);
+            startAuto();
+          });
+          mapStack.addEventListener("pointercancel", function () {
+            dragStartX = null;
+            startAuto();
+          });
+
+          layoutStack();
+          startAuto();
+        } else if (stackSlides.length === 1) {
+          stackSlides[0].setAttribute("data-pos", "0");
+        }
+      }
+
       /* ---------- Map download simulation ---------- */
       var AREAS = [
         { name: "Kota Padang", desc: "Pantai Padang, Khatib Sulaiman, Tunggul Hitam, Lubuk Begalung", size: 48 },
