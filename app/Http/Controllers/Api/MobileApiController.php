@@ -59,6 +59,7 @@ class MobileApiController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'avatarUrl' => $user->avatar_url,
             ],
         ], 201);
     }
@@ -106,6 +107,7 @@ class MobileApiController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'avatarUrl' => $user->avatar_url,
             ],
         ]);
     }
@@ -179,6 +181,7 @@ class MobileApiController extends Controller
 
         $email = strtolower(trim((string) ($profile['email'] ?? '')));
         $name = trim((string) ($profile['name'] ?? ($email !== '' ? explode('@', $email)[0] : 'Pengguna Google')));
+        $avatarUrl = trim((string) ($profile['picture'] ?? ''));
 
         if ($email === '') {
             return response()->json([
@@ -189,13 +192,21 @@ class MobileApiController extends Controller
 
         $user = User::where('email', $email)->first();
         if ($user) {
+            $updates = [];
             if (! $user->name && $name !== '') {
-                $user->update(['name' => $name]);
+                $updates['name'] = $name;
+            }
+            if ($avatarUrl !== '' && $user->avatar_url !== $avatarUrl) {
+                $updates['avatar_url'] = $avatarUrl;
+            }
+            if ($updates !== []) {
+                $user->update($updates);
             }
         } else {
             $user = User::create([
                 'name' => $name,
                 'email' => $email,
+                'avatar_url' => $avatarUrl !== '' ? $avatarUrl : null,
                 'password' => Str::random(32),
                 'role' => 'user',
                 'email_verified_at' => now(),
@@ -212,6 +223,7 @@ class MobileApiController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'avatarUrl' => $user->avatar_url,
             ],
         ]);
     }
@@ -492,7 +504,7 @@ class MobileApiController extends Controller
         $followersCount = DB::table('user_follows')->where('following_id', $userId)->count();
 
         $otherUsers = DB::select(
-            "SELECT u.id, u.name,
+            "SELECT u.id, u.name, u.avatar_url,
                 (SELECT COUNT(*) FROM user_follows uf1 WHERE uf1.following_id = u.id) AS followers_count,
                 (SELECT COUNT(*) FROM user_follows uf2 WHERE uf2.follower_id = u.id) AS following_count,
                 (SELECT COUNT(*) FROM activities a WHERE a.user_id = u.id) AS activities_count,
@@ -540,7 +552,7 @@ class MobileApiController extends Controller
 
         $followersRows = DB::table('user_follows as uf')
             ->join('users as u', 'u.id', '=', 'uf.follower_id')
-            ->select('u.id', 'u.name', 'uf.created_at as followed_at')
+            ->select('u.id', 'u.name', 'u.avatar_url', 'uf.created_at as followed_at')
             ->where('uf.following_id', $userId)
             ->orderByDesc('uf.created_at')
             ->limit(30)
@@ -566,12 +578,14 @@ class MobileApiController extends Controller
                 'id' => (int) $f->id,
                 'name' => $f->name,
                 'avatar' => $initialsOf($f->name),
+                'avatarUrl' => $f->avatar_url ?: null,
                 'followedAt' => $f->followed_at ? Carbon::parse($f->followed_at)->toIso8601String() : null,
             ]),
             'users' => collect($otherUsers)->map(fn ($u) => [
                 'id' => (int) $u->id,
                 'name' => $u->name,
                 'avatar' => $initialsOf($u->name),
+                'avatarUrl' => $u->avatar_url ?: null,
                 'favoriteSport' => $u->favorite_sport ?: 'Sepeda',
                 'followersCount' => (int) $u->followers_count,
                 'followingCount' => (int) $u->following_count,
