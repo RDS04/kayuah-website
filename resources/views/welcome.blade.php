@@ -832,33 +832,34 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
         <p>Harga di bawah ini contoh untuk preview tampilan.</p>
       </div>
       <div class="price-grid">
-        <article class="price reveal">
+        <article class="price hot reveal">
+          <span class="flag">Semua Fitur</span>
           <h3>Gratis</h3>
           <div class="amount">Rp0<small> / selamanya</small></div>
-          <p style="color:var(--muted)">Untuk pesepeda yang baru mulai mencatat rute.</p>
+          <p style="color:var(--muted)">Semua fitur lengkap KAYUAH langsung bisa dipakai gratis.</p>
           <ul>
             <li>Rekam rute GPS offline tanpa batas</li>
-            <li>Peta offline area Padang</li>
+            <li>Peta offline area Padang &amp; sekitarnya</li>
             <li>Mode Sepeda, Lari, Jalan, Motor, Mobil</li>
-            <li>Statistik &amp; target kalori harian</li>
-            <li>Riwayat aktivitas di HP</li>
-          </ul>
-          <a class="btn btn-outline" href="{{ route('apk.download') }}" download="kayuah.apk">Mulai Gratis</a>
-        </article>
-        <article class="price hot reveal">
-          <span class="flag">Paling lengkap</span>
-          <h3>Premium</h3>
-          <div class="amount">Rp19 rb<small> / bulan · contoh</small></div>
-          <p style="color:var(--muted)">Untuk yang serius mengejar target dan data.</p>
-          <ul>
-            <li>Semua fitur Gratis</li>
-            <li>Peta offline seluruh Sumatera Barat</li>
-            <li>Analisis rute &amp; segmen lanjutan</li>
+            <li>Statistik, elevasi &amp; target kalori harian</li>
+            <li>Riwayat aktivitas &amp; analisis rute</li>
             <li>Sinkronisasi perangkat JEJAK by Kayuah</li>
-            <li>Dashboard admin web &amp; ekspor data</li>
+            <li>Dashboard web &amp; ekspor data CSV</li>
             <li>Template bagikan rute eksklusif</li>
           </ul>
-          <button class="btn btn-orange" data-open="premium">Coba Premium</button>
+          <a class="btn btn-orange" href="{{ route('apk.download') }}" download="kayuah.apk">Mulai Gratis</a>
+        </article>
+        <article class="price reveal" style="background:#F1F2F0;border-color:#CFD4CE;opacity:.68;filter:grayscale(1);box-shadow:none">
+          <span class="flag" style="background:#5A6660;color:#fff">Coming Soon</span>
+          <h3>Premium</h3>
+          <div class="amount" style="color:#5A6660">Coming Soon</div>
+          <p style="color:var(--muted)">Paket berbayar sedang dalam tahap pengembangan dan akan segera hadir.</p>
+          <ul>
+            <li>Semua fitur Gratis</li>
+            <li>Fitur lanjutan sedang disiapkan</li>
+            <li>Segera hadir di pembaruan berikutnya</li>
+          </ul>
+          <button class="btn" type="button" disabled style="background:#9AA39D;color:#fff;border-color:#9AA39D;cursor:not-allowed;box-shadow:none">Coming Soon</button>
         </article>
       </div>
     </div>
