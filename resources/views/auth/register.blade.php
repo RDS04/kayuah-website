@@ -12,7 +12,10 @@
 
     <main class="auth-panel">
         <div class="auth-card">
-            @include('partials.logo')
+            <div class="auth-card-head">
+                @include('partials.logo')
+                <span class="auth-role-badge">DAFTAR PENGGUNA</span>
+            </div>
             <h2>Daftar</h2>
             <p class="sub">Buat akun KAYUAH baru.</p>
 

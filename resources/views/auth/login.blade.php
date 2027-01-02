@@ -13,7 +13,10 @@
 
     <main class="auth-panel">
         <div class="auth-card">
-            @include('partials.logo')
+            <div class="auth-card-head">
+                @include('partials.logo')
+                <span class="auth-role-badge">AKUN KAYUAH</span>
+            </div>
             <h2>Masuk</h2>
             <p class="sub">Masuk sebagai admin atau pengguna KAYUAH.</p>
 

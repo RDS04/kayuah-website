@@ -3,22 +3,18 @@
 <head>@include('partials.head', ['title' => 'Daftar Admin'])</head>
 <body>
 <div class="auth-wrap">
-    <section class="auth-hero">
-        @include('partials.logo')
-        <h1>Registrasi Admin KAYUAH.</h1>
-        <p>Buat akun administrator baru untuk mengelola rekap aktivitas kayuhan,
-           pengguna, rute Padang, dan ekspor CSV pada dashboard admin.</p>
-        <div class="hero-stats">
-            <div><b>5 mode</b><span>Sepeda · Lari · Jalan · Motor · Mobil</span></div>
-            <div><b>API</b><span>Laravel Sanctum, terhubung ke HP</span></div>
-            <div><b>Padang</b><span>Rute dari atas, ekspor CSV</span></div>
-        </div>
-        <p class="sample-note">Pendaftaran ini membuat akun dengan role admin.</p>
-    </section>
+    @include('partials.auth-hero', [
+        'badge' => 'REGISTRASI ADMINISTRATOR',
+        'headline' => 'Buat akun admin dashboard KAYUAH.',
+        'subtitle' => 'Kelola data kayuhan, pantau peta rute, statistik pengguna, dan laporan aktivitas dalam satu panel.',
+    ])
 
     <main class="auth-panel">
         <div class="auth-card">
-            @include('partials.logo')
+            <div class="auth-card-head">
+                @include('partials.logo')
+                <span class="auth-role-badge admin">DAFTAR ADMIN</span>
+            </div>
             <h2>Daftar Admin</h2>
             <p class="sub">Buat akun administrator KAYUAH baru.</p>
 

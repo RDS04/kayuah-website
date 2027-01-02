@@ -3,22 +3,18 @@
 <head>@include('partials.head', ['title' => 'Masuk Admin'])</head>
 <body>
 <div class="auth-wrap">
-    <section class="auth-hero">
-        @include('partials.logo')
-        <h1>Portal Admin KAYUAH.</h1>
-        <p>Masuk khusus administrator untuk memantau rekap semua kayuhan,
-           pengguna, rute Padang, dan ekspor CSV dari satu dashboard.</p>
-        <div class="hero-stats">
-            <div><b>5 mode</b><span>Sepeda · Lari · Jalan · Motor · Mobil</span></div>
-            <div><b>API</b><span>Laravel Sanctum, terhubung ke HP</span></div>
-            <div><b>Padang</b><span>Rute dari atas, ekspor CSV</span></div>
-        </div>
-        <p class="sample-note">Halaman ini khusus akun dengan role admin.</p>
-    </section>
+    @include('partials.auth-hero', [
+        'badge' => 'PORTAL ADMINISTRATOR',
+        'headline' => 'Kelola aktivitas & pengguna KAYUAH.',
+        'subtitle' => 'Masuk sebagai administrator untuk memantau aktivitas, rute peta, pengguna, notifikasi, dan ekspor laporan.',
+    ])
 
     <main class="auth-panel">
         <div class="auth-card">
-            @include('partials.logo')
+            <div class="auth-card-head">
+                @include('partials.logo')
+                <span class="auth-role-badge admin">ADMIN</span>
+            </div>
             <h2>Masuk Admin</h2>
             <p class="sub">Gunakan akun admin untuk membuka dashboard rekap.</p>
 
