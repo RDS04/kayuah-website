@@ -771,31 +771,43 @@
 
       /* Simulasi hubungkan */
       var connectBtn = $("#connectBtn"), connectStatus = $("#connectStatus"), connectInfo = $("#connectInfo");
+      var jejakTitle = $("#jejakTitle"), jejakSub = $("#jejakSub"), jejakIcon = $("#jejakIcon");
       var connectState = "off", connectTimer = null;
       connectBtn.addEventListener("click", function () {
         if (connectState === "off") {
           connectState = "searching";
+          devSec.classList.remove("jejak-ready", "connected");
           devSec.classList.add("connecting");
-          connectStatus.textContent = "Mencari perangkat KAYUAH via Bluetooth\u2026";
+          if (jejakTitle) jejakTitle.textContent = "MENCARI...";
+          if (jejakSub) jejakSub.textContent = "Bluetooth BLE";
+          if (jejakIcon) jejakIcon.innerHTML = '<path d="m7 7 10 10-5 5V2l5 5L7 17"/>';
+          connectStatus.textContent = "Mencari perangkat JEJAK by Kayuah via Bluetooth\u2026";
           connectBtn.textContent = "Mencari\u2026";
           connectBtn.disabled = true;
           connectTimer = setTimeout(function () {
-            connectState = "on";
             devSec.classList.remove("connecting");
-            devSec.classList.add("connected");
-            connectStatus.textContent = "Terhubung ke Perangkat Kayuah (simulasi)";
-            connectInfo.classList.add("show");
-            connectBtn.textContent = "Putuskan Koneksi";
-            connectBtn.disabled = false;
-            toast("Perangkat Kayuah terhubung (simulasi). LED Bluetooth menyala biru.");
-          }, reduced ? 150 : 1100);
+            devSec.classList.add("jejak-ready");
+            if (jejakTitle) jejakTitle.textContent = "READY";
+            if (jejakSub) jejakSub.textContent = "Terhubung BLE";
+            if (jejakIcon) jejakIcon.innerHTML = '<polyline points="20 6 9 17 4 12"/>';
+            setTimeout(function () {
+              connectState = "on";
+              devSec.classList.remove("jejak-ready");
+              devSec.classList.add("connected");
+              connectStatus.textContent = "Terhubung ke JEJAK by Kayuah (simulasi)";
+              connectInfo.classList.add("show");
+              connectBtn.textContent = "Putuskan Koneksi";
+              connectBtn.disabled = false;
+              toast("JEJAK by Kayuah terhubung (simulasi). LED Bluetooth menyala biru.");
+            }, reduced ? 100 : 850);
+          }, reduced ? 150 : 1050);
         } else if (connectState === "on") {
           connectState = "off";
-          devSec.classList.remove("connected");
+          devSec.classList.remove("connected", "jejak-ready", "connecting");
           connectStatus.textContent = "Perangkat belum terhubung (simulasi)";
           connectInfo.classList.remove("show");
           connectBtn.textContent = "Hubungkan (Simulasi)";
-          toast("Koneksi perangkat diputus (simulasi).");
+          toast("Koneksi JEJAK by Kayuah diputus (simulasi).");
         }
       });
 

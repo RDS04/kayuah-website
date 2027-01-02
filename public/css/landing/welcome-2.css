@@ -985,3 +985,17 @@
     }
 
     .price .amount {
+
+.jejak-overlay{position:absolute;inset:0;z-index:12;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0E141B;color:#fff;text-align:center;padding:20px;transition:background .3s ease}
+.device-sec.connecting .jejak-overlay,.device-sec.jejak-ready .jejak-overlay{display:flex}
+.device-sec.jejak-ready .jejak-overlay{background:#0D2319}
+.jejak-ring{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:rgba(0,210,255,.14);border:2.5px solid rgba(0,210,255,.7);color:#00D2FF;animation:jejakPulse 1.2s ease-in-out infinite}
+.device-sec.jejak-ready .jejak-ring{background:rgba(30,122,76,.22);border-color:#35C26E;color:#35C26E;animation:none}
+.jejak-overlay b{font-size:1.15rem;letter-spacing:.08em}
+.jejak-overlay span{font-size:.82rem;color:rgba(255,255,255,.7);font-weight:600}
+.device-sec.jejak-ready .jejak-overlay span{color:#35C26E}
+@keyframes jejakPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(0,210,255,.4)}50%{transform:scale(1.06);box-shadow:0 0 0 14px rgba(0,210,255,0)}}
+.device-front{background:linear-gradient(155deg,#E05926 0%,#D94F1E 55%,#B83F14 100%)!important;border-color:#8F2F0D!important}
+.device-back{background:linear-gradient(155deg,#D94F1E 0%,#B83F14 100%)!important;color:#fff!important}
+.device-back .back-sub,.device-back .back-label{color:rgba(255,255,255,.88)!important}
+.device-back .back-label{background:rgba(18,24,20,.28)!important;border-color:rgba(255,255,255,.22)!important}

@@ -477,6 +477,15 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
                   </span>
                 </div>
                 <div class="dev-screen">
+                  <div class="jejak-overlay" id="jejakOverlay" aria-hidden="true">
+                    <div class="jejak-ring">
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="jejakIcon">
+                        <path d="m7 7 10 10-5 5V2l5 5L7 17"/>
+                      </svg>
+                    </div>
+                    <b id="jejakTitle">MENCARI...</b>
+                    <span id="jejakSub">Bluetooth BLE</span>
+                  </div>
                   <div class="dev-screen-bar"><span class="gps-txt">GPS ● TERKUNCI</span><span>06:24</span><span>87%</span></div>
                   <div class="apk-appbar">
                     <div class="apk-appbar-left">
@@ -561,12 +570,12 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
                   </svg>
                 </div>
                 <div class="back-name">KA<em>Y</em>UA<em>H</em></div>
-                <div class="back-sub">APLIKASI ANDROID &middot; PADANG</div>
+                <div class="back-sub">JEJAK BY KAYUAH &middot; PADANG</div>
                 <div class="back-label">
-                  <b>APLIKASI KAYUAH (APK)</b><br>
+                  <b>PERANGKAT JEJAK BY KAYUAH</b><br>
                   Peta&nbsp;&nbsp;&nbsp;: Offline SQLite &amp; Mapbox<br>
                   GPS&nbsp;&nbsp;&nbsp;&nbsp;: Latar belakang aktif<br>
-                  Sync&nbsp;&nbsp;&nbsp;: MySQL &amp; BLE JEJAK by Kayuah<br>
+                  Sync&nbsp;&nbsp;&nbsp;: MySQL &amp; BLE JEJAK<br>
                   Mode&nbsp;&nbsp;&nbsp;: Sepeda &middot; Lari &middot; Jalan
                 </div>
                 <div class="back-mount" aria-hidden="true"></div>
