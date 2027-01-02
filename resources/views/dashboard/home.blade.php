@@ -157,7 +157,7 @@
                         </select>
                     </label>
                 </div>
-                <div id="user-map" style="height:540px;border-radius:var(--radius);border:1px solid var(--border);z-index:0"></div>
+                <div id="user-map"></div>
                 <p class="sample-note" style="margin-top:.7rem">
                     Garis oranye = <code>route_points</code> aktivitasmu · Titik hijau = mulai, titik hitam = selesai.
                     Peta © Mapbox © OpenStreetMap contributors.

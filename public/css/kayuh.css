@@ -164,7 +164,7 @@ tbody tr:hover{background:#FFF7F1}
 .user-card .mail{color:var(--muted);font-size:.86rem;margin-bottom:.7rem;word-break:break-all}
 .user-card .nums{display:flex;gap:1.2rem;font-size:.88rem}
 .user-card .nums b{font-size:1.05rem}
-#map{height:560px;border-radius:var(--radius);border:1px solid var(--border);z-index:0}
+#map,#user-map{height:540px;border-radius:var(--radius);border:1px solid var(--border);z-index:0;background:#EDE9E0}
 .endpoint{border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem;margin-bottom:.8rem;background:#fff}
 .endpoint .method{font-weight:800;color:var(--orange);margin-right:.6rem}
 .endpoint code{font-size:.92rem}
@@ -196,7 +196,23 @@ pre{background:#23201D;color:#F5EFE6;border-radius:10px;padding:1rem;overflow:au
   .shell.is-collapsed .nav-item{justify-content:flex-start;width:100%;padding:.68rem .75rem}
   .shell.is-collapsed .api-status{justify-content:flex-start;width:auto}
   .main{padding:1.1rem 1rem 2.5rem}
+  .topbar h1{font-size:1.25rem}
   .topbar-user{width:100%;font-size:.84rem}
-  .cards{grid-template-columns:repeat(2,1fr)}
+  .filters{padding:.8rem}
+  .filters label,.filters input[type=search],.filters select{width:100%;min-width:0}
+  .panel{padding:.9rem}
+  .panel .head{flex-wrap:wrap;gap:.6rem}
+  #map,#user-map{height:360px}
+  .bars{gap:4px;height:150px}
+  .bar-col .cap{font-size:.62rem}
+  .mode-row .num{min-width:88px;font-size:.8rem}
+  .drawer{width:100vw;padding:1.1rem}
+  .cards{grid-template-columns:repeat(2,1fr);gap:.75rem}
+}
+@media (max-width:560px){
+  .user-grid{grid-template-columns:1fr}
+  .stat{padding:.85rem}
+  .stat .value{font-size:1.35rem}
+  .detail-grid{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.shell,.sidebar,.sidebar-backdrop{transition:none}}

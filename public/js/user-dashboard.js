@@ -116,21 +116,30 @@
     if (!map) {
       map = L.map('user-map').setView([-0.9492, 100.3543], 12);
       var token = window.KAYUAH_USER.mapboxToken;
+      var osmFallback = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '© OpenStreetMap © CARTO',
+        maxZoom: 19
+      });
       if (token) {
-        L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/{z}/{x}/{y}?access_token=' + encodeURIComponent(token), {
+        var mbLayer = L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(token), {
           attribution: '© Mapbox © OpenStreetMap contributors',
-          tileSize: 512,
-          zoomOffset: -1,
           maxZoom: 19
-        }).addTo(map);
+        });
+        var switchedFallback = false;
+        mbLayer.on('tileerror', function () {
+          if (switchedFallback) return;
+          switchedFallback = true;
+          map.removeLayer(mbLayer);
+          osmFallback.addTo(map);
+        });
+        mbLayer.addTo(map);
       } else {
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '© OpenStreetMap contributors', maxZoom: 18
-        }).addTo(map);
+        osmFallback.addTo(map);
       }
       mapLayer = L.layerGroup().addTo(map);
     }
-    setTimeout(function () { map.invalidateSize(); }, 60);
+    setTimeout(function () { map.invalidateSize(); }, 80);
+    setTimeout(function () { map.invalidateSize(); }, 350);
 
     mapLayer.clearLayers();
     var bounds = [];
