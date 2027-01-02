@@ -36,7 +36,8 @@ return [
     ],
 
     'google' => [
-        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_id' => env('GOOGLE_CLIENT_ID', '682451196065-t1ekire881ubg3k449g7lc0pnjd4eopp.apps.googleusercontent.com'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
     ],
 
     'mapbox' => [

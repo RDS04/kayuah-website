@@ -128,12 +128,12 @@ class MobileApiController extends Controller
             ], 400);
         }
 
-        $clientId = (string) config('services.google.client_id', env('GOOGLE_CLIENT_ID', ''));
-        $clientSecret = (string) env('GOOGLE_CLIENT_SECRET', '');
-        if ($clientSecret === '') {
+        $clientId = trim((string) (config('services.google.client_id') ?: env('GOOGLE_CLIENT_ID', '')));
+        $clientSecret = trim((string) (config('services.google.client_secret') ?: env('GOOGLE_CLIENT_SECRET', '')));
+        if ($clientId === '' || $clientSecret === '') {
             return response()->json([
                 'ok' => false,
-                'message' => 'GOOGLE_CLIENT_SECRET belum diisi di .env server.',
+                'message' => 'GOOGLE_CLIENT_ID atau GOOGLE_CLIENT_SECRET belum diisi di .env server.',
             ], 500);
         }
 
@@ -147,9 +147,13 @@ class MobileApiController extends Controller
 
         $tokenJson = $tokenRes->json();
         if (! $tokenRes->successful() || empty($tokenJson['access_token'])) {
+            $errCode = (string) ($tokenJson['error'] ?? '');
+            $errDesc = (string) ($tokenJson['error_description'] ?? '');
+            $errMsg = trim($errCode.($errDesc !== '' ? ': '.$errDesc : ''));
+
             return response()->json([
                 'ok' => false,
-                'message' => $tokenJson['error_description'] ?? $tokenJson['error'] ?? 'Gagal menukar kode Google.',
+                'message' => $errMsg !== '' ? $errMsg : 'Gagal menukar kode Google.',
             ], 400);
         }
 
