@@ -238,6 +238,11 @@ class MobileApiController extends Controller
                 ->header('Content-Type', 'text/html; charset=utf-8');
         }
 
+        if ($state !== '' && Cache::has("google_oauth_ok:{$state}")) {
+            return response('<html><body style="font-family:sans-serif;text-align:center;padding:32px;"><h2 style="color:#D94F1E">Berhasil masuk dengan Google!</h2><p>Kembali ke aplikasi Kayuh...</p><a href="kayuh://oauth-done" style="display:inline-block;padding:12px 24px;background:#D94F1E;color:#fff;border-radius:999px;text-decoration:none;font-weight:bold;">Buka Kayuh</a><script>setTimeout(function(){window.location.href="kayuh://oauth-done";},300);</script></body></html>', 200)
+                ->header('Content-Type', 'text/html; charset=utf-8');
+        }
+
         $exchange = $this->googleExchange(new Request([
             'code' => $code,
             'redirectUri' => $redirectUri,
@@ -258,6 +263,7 @@ class MobileApiController extends Controller
         }
 
         if ($state !== '') {
+            Cache::put("google_oauth_ok:{$state}", true, now()->addMinutes(3));
             Cache::put("google_oauth:{$state}", [
                 'status' => 'done',
                 'token' => $payload['token'] ?? null,
