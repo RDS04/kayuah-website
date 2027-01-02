@@ -29,7 +29,7 @@
 
   function drawBlobs(ctx, cx, cy, W, p) {
     for (var layer = 0; layer < 2; layer++) {
-      var baseR = Math.min(W * (layer === 0 ? 0.46 : 0.40), layer === 0 ? 320 : 280);
+      var baseR = Math.min(W * (layer === 0 ? 0.38 : 0.33), layer === 0 ? 260 : 225);
       ctx.save();
       ctx.fillStyle = ORANGE;
       ctx.globalAlpha = layer === 0 ? 0.10 : 0.14;
@@ -51,7 +51,7 @@
   }
 
   function getLetterXs(W) {
-    var w = Math.min(W * 0.78, 560);
+    var w = Math.min(W * 0.70, 460);
     var start = (W - w) / 2;
     var xs = [];
     for (var i = 0; i < 6; i++) xs.push(start + w * (i + 0.5) / 6);
@@ -62,8 +62,8 @@
     var xs = getLetterXs(W);
     var ride = seg(p, 0.02, 0.55);
     var exit = seg(p, 0.55, 0.67);
-    var span = Math.min(W, 640);
-    var startX = xs[0] - span * 0.30;
+    var span = Math.min(W, 560);
+    var startX = xs[0] - span * 0.28;
     var endX = xs[5] + span * 0.06;
     if (exit <= 0) return startX + (endX - startX) * ride;
     return endX + (W * 0.75) * Math.pow(exit, 2.35);
@@ -74,8 +74,8 @@
     if (fade <= 0) return;
     var xs = getLetterXs(W);
     var riderX = getRiderX(W, p);
-    var baseY = cy + H * 0.10;
-    var fontSize = clamp(W * 0.155, 42, 108);
+    var baseY = cy + H * 0.08;
+    var fontSize = clamp(W * 0.115, 34, 78);
 
     // Garis lantai oranye
     ctx.save();
@@ -140,8 +140,8 @@
     var exit = seg(p, 0.55, 0.67);
     if (exit >= 1) return;
     var x = getRiderX(W, p);
-    var groundY = cy + H * 0.10;
-    var r = clamp(W * 0.064, 20, 42);
+    var groundY = cy + H * 0.08;
+    var r = clamp(W * 0.052, 16, 34);
     var rearX = x - r * 2.1, rearY = groundY - r;
     var frontX = x + r * 0.5, frontY = groundY - r;
     var spin = p * 38 + exit * 28;
