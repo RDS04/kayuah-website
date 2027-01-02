@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -13,22 +14,34 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showLogin(): View|RedirectResponse
+    public function showLogin(Request $request): Response|RedirectResponse
     {
         if (Auth::check()) {
+            if (! $request->session()->has('api_token')) {
+                $this->issueApiToken($request);
+            }
+
             return redirect()->route(Auth::user()->isAdmin() ? 'admin.dashboard' : 'home');
         }
 
-        return view('auth.login');
+        return response()
+            ->view('auth.login')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
-    public function showAdminLogin(): View|RedirectResponse
+    public function showAdminLogin(Request $request): Response|RedirectResponse
     {
         if (Auth::check()) {
+            if (! $request->session()->has('api_token')) {
+                $this->issueApiToken($request);
+            }
+
             return redirect()->route(Auth::user()->isAdmin() ? 'admin.dashboard' : 'home');
         }
 
-        return view('auth.admin-login');
+        return response()
+            ->view('auth.admin-login')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     public function adminLogin(Request $request): RedirectResponse

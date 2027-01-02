@@ -45,7 +45,15 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav-cta">
-        <a class="btn btn-ghost" href="{{ route('login') }}">Masuk</a>
+        @auth
+          <a class="btn btn-ghost" href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('home') }}">Dashboard</a>
+          <form method="POST" action="{{ route('logout') }}" style="display:inline;margin:0">
+            @csrf
+            <button class="btn btn-ghost" type="submit" style="border-color:rgba(255,255,255,.35)">Keluar</button>
+          </form>
+        @else
+          <a class="btn btn-ghost" href="{{ route('login') }}">Masuk</a>
+        @endauth
         <a class="btn btn-orange" href="{{ route('apk.download') }}" download="kayuah.apk">Unduh Aplikasi</a>
       </div>
       <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false">☰</button>
@@ -57,7 +65,15 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
       <a href="#perangkat">Perangkat</a>
       <a href="#statistik">Statistik</a>
       <a href="#faq">FAQ</a>
-      <a href="{{ route('login') }}">Masuk</a>
+      @auth
+        <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('home') }}">Lanjut ke Dashboard</a>
+        <form method="POST" action="{{ route('logout') }}" style="margin:0">
+          @csrf
+          <button type="submit" style="width:100%;color:#F28B82">Keluar</button>
+        </form>
+      @else
+        <a href="{{ route('login') }}">Masuk</a>
+      @endauth
       <a href="{{ route('apk.download') }}" download="kayuah.apk" style="color:#FF7A45">Unduh Aplikasi (APK)</a>
     </nav>
   </header>
