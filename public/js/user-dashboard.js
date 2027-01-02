@@ -251,10 +251,17 @@
     });
     var mbCustom = token ? L.tileLayer('https://api.mapbox.com/styles/v1/pirex/c1rm0b9glfmepntk9voqs5tjm/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(token), {
       attribution: '© Mapbox © OpenStreetMap contributors',
+      maxNativeZoom: 19,
       maxZoom: 20
     }) : osmFallback;
     var mbSatellite = token ? L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(token), {
       attribution: '© Mapbox © Maxar © OpenStreetMap contributors',
+      maxNativeZoom: 19,
+      maxZoom: 20
+    }) : osmFallback;
+    var mbStreets = token ? L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(token), {
+      attribution: '© Mapbox © OpenStreetMap contributors',
+      maxNativeZoom: 19,
       maxZoom: 20
     }) : osmFallback;
 
@@ -274,6 +281,24 @@
         });
       }
     }
+    mbCustom.on('tileerror', function () {
+      if (activeLayer !== mbCustom) return;
+      detailMap.removeLayer(mbCustom);
+      activeLayer = mbStreets;
+      mbStreets.addTo(detailMap);
+    });
+    mbStreets.on('tileerror', function () {
+      if (activeLayer !== mbStreets) return;
+      detailMap.removeLayer(mbStreets);
+      activeLayer = osmFallback;
+      osmFallback.addTo(detailMap);
+    });
+    mbSatellite.on('tileerror', function () {
+      if (activeLayer !== mbSatellite) return;
+      detailMap.removeLayer(mbSatellite);
+      activeLayer = osmFallback;
+      osmFallback.addTo(detailMap);
+    });
     setStyle(style);
     var tgEl = $(toggleId);
     if (tgEl) {
@@ -284,8 +309,10 @@
     var line = L.polyline(points, { color: '#D94F1E', weight: 4, opacity: 0.9 }).addTo(detailMap);
     L.circleMarker(points[0], { radius: 6, color: '#fff', weight: 2, fillColor: '#2E7D4F', fillOpacity: 1 }).addTo(detailMap);
     L.circleMarker(points[points.length - 1], { radius: 6, color: '#fff', weight: 2, fillColor: '#23201D', fillOpacity: 1 }).addTo(detailMap);
-    detailMap.fitBounds(line.getBounds(), { padding: [24, 24] });
-    setTimeout(function () { if (detailMap) { detailMap.invalidateSize(); detailMap.fitBounds(line.getBounds(), { padding: [24, 24] }); } }, 220);
+    var fitOpts = { padding: [28, 28], maxZoom: 16 };
+    detailMap.fitBounds(line.getBounds(), fitOpts);
+    setTimeout(function () { if (detailMap) { detailMap.invalidateSize(); detailMap.fitBounds(line.getBounds(), fitOpts); } }, 120);
+    setTimeout(function () { if (detailMap) { detailMap.invalidateSize(); detailMap.fitBounds(line.getBounds(), fitOpts); } }, 360);
   }
   function detailMapHtml(points) {
     if (!points || points.length < 2) return '<p style="color:var(--muted)">Tidak ada titik rute.</p>';
