@@ -246,15 +246,22 @@
     return api('/admin/users' + q).then(function (res) {
       $('users-grid').innerHTML = res.data.length ? res.data.map(function (u) {
         var initials = u.name.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
-        return '<div class="user-card" data-user-id="' + u.id + '" title="Klik untuk lihat detail aktivitas"><div class="avatar">' + esc(initials) + '</div>' +
-          '<b>' + esc(u.name) + (u.role === 'admin' ? ' <span class="badge">admin</span>' : '') + '</b>' +
-          '<div class="mail">' + esc(u.email) + '</div>' +
-          '<div class="nums"><span><b>' + num(u.activities_count) + '</b><br>aktivitas</span>' +
-          '<span><b>' + km(u.activities_sum_distance_km) + ' km</b><br>jarak</span>' +
-          '<span><b>' + num(u.activities_sum_calories) + '</b><br>kkal</span>' +
-          '<span><b>' + num(u.following_count) + '</b><br>mengikuti</span>' +
-          '<span><b>' + num(u.followers_count) + '</b><br>pengikut</span>' +
-          '<span><b>' + num(u.offline_maps_count) + '</b><br>peta offline</span></div></div>';
+        return '<div class="user-card" data-user-id="' + u.id + '" title="Klik untuk lihat detail aktivitas">' +
+          '<div class="user-head">' +
+            '<div class="avatar">' + esc(initials) + '</div>' +
+            '<div class="user-meta">' +
+              '<div class="user-name"><span>' + esc(u.name) + '</span>' + (u.role === 'admin' ? '<span class="badge">admin</span>' : '') + '</div>' +
+              '<div class="mail" title="' + esc(u.email) + '">' + esc(u.email) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="nums">' +
+            '<div class="stat-pill"><b>' + num(u.activities_count) + '</b><span>Aktivitas</span></div>' +
+            '<div class="stat-pill"><b>' + km(u.activities_sum_distance_km) + ' km</b><span>Jarak</span></div>' +
+            '<div class="stat-pill"><b>' + num(u.activities_sum_calories) + '</b><span>Kkal</span></div>' +
+            '<div class="stat-pill"><b>' + num(u.following_count) + '</b><span>Mengikuti</span></div>' +
+            '<div class="stat-pill"><b>' + num(u.followers_count) + '</b><span>Pengikut</span></div>' +
+            '<div class="stat-pill"><b>' + num(u.offline_maps_count) + '</b><span>Peta offline</span></div>' +
+          '</div></div>';
       }).join('') : '<div class="loading">Tidak ada pengguna yang cocok.</div>';
       $('users-grid').querySelectorAll('.user-card[data-user-id]').forEach(function (card) {
         card.addEventListener('click', function () {

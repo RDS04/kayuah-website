@@ -174,13 +174,18 @@ tbody tr:hover{background:#FFF7F1}
 .rank .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rank .who span{color:var(--muted);font-size:.83rem}
 .user-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
-.user-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;box-shadow:var(--shadow);cursor:pointer;transition:border-color .15s,transform .12s}
-.user-card:hover{border-color:var(--orange);transform:translateY(-2px)}
-.user-card .avatar{width:44px;height:44px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:.6rem}
-.user-card b{display:block}
-.user-card .mail{color:var(--muted);font-size:.86rem;margin-bottom:.7rem;word-break:break-all}
-.user-card .nums{display:flex;gap:1.2rem;font-size:.88rem}
-.user-card .nums b{font-size:1.05rem}
+.user-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;box-shadow:var(--shadow);cursor:pointer;transition:border-color .15s,transform .12s,box-shadow .15s;display:flex;flex-direction:column;justify-content:space-between}
+.user-card:hover{border-color:var(--orange);transform:translateY(-2px);box-shadow:0 12px 26px rgba(35,32,29,.08)}
+.user-card .user-head{display:flex;align-items:center;gap:.8rem;min-width:0}
+.user-card .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#F06A35,#D94F1E);color:#fff;font-weight:800;font-size:.95rem;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 10px rgba(217,79,30,.24)}
+.user-card .user-meta{min-width:0;flex:1}
+.user-card .user-name{display:flex;align-items:center;gap:.45rem;font-weight:800;font-size:1rem;color:var(--ink)}
+.user-card .user-name span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-card .mail{color:var(--muted);font-size:.82rem;margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-card .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-top:.9rem;padding-top:.85rem;border-top:1px solid var(--border)}
+.user-card .nums .stat-pill{background:#FAF8F5;border:1px solid rgba(35,32,29,.06);border-radius:10px;padding:.5rem .55rem;min-width:0}
+.user-card .nums .stat-pill b{display:block;font-size:.96rem;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-card .nums .stat-pill span{display:block;font-size:.72rem;color:var(--muted);margin-top:.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #map,#user-map{height:540px;border-radius:var(--radius);border:1px solid var(--border);z-index:0;background:#EDE9E0}
 .endpoint{border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem;margin-bottom:.8rem;background:#fff}
 .endpoint .method{font-weight:800;color:var(--orange);margin-right:.6rem}
