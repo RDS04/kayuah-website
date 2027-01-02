@@ -880,9 +880,29 @@
               return;
             }
             fbForm.reset();
-            paintStars(5);
+            paintStars(5, true);
             fbStatus.textContent = res.data.message || "Terima kasih atas ratingnya!";
             fbStatus.style.color = "var(--green)";
+            var grid = $("#testiGrid");
+            if (grid && res.data.feedback) {
+              $$("[data-example-testi]", grid).forEach(function (ex) { ex.remove(); });
+              var f = res.data.feedback;
+              var parts = String(f.name || "K").trim().split(/\s+/);
+              var initials = ((parts[0] || "K").charAt(0) + (parts[1] ? parts[1].charAt(0) : "")).toUpperCase();
+              var stars = "★".repeat(Number(f.rating || 5)) + "☆".repeat(Math.max(0, 5 - Number(f.rating || 5)));
+              var card = document.createElement("article");
+              card.className = "testi reveal in";
+              card.innerHTML =
+                '<div class="stars"></div><p></p>' +
+                '<div class="testi-who"><span class="avatar" style="background:var(--orange)"></span>' +
+                '<div><b></b><span></span></div></div>';
+              card.querySelector(".stars").textContent = stars;
+              card.querySelector("p").textContent = "“" + f.message + "”";
+              card.querySelector(".avatar").textContent = initials;
+              card.querySelector("b").textContent = f.name;
+              card.querySelector(".testi-who span:last-child").textContent = f.city || "Pengguna KAYUAH";
+              grid.insertBefore(card, grid.firstChild);
+            }
             toast("Rating & masukanmu untuk KAYUAH sudah terkirim!");
           }).catch(function () {
             fbSubmit.disabled = false;

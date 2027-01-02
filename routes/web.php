@@ -45,6 +45,7 @@ Route::get('/', function (Request $request) use ($incrementSiteMetric) {
     $incrementSiteMetric($request, 'website_visits');
 
     $landingSlides = collect();
+    $appFeedbacks = collect();
     try {
         $landingSlides = DB::table('landing_slides')
             ->orderBy('sort_order')
@@ -53,8 +54,20 @@ Route::get('/', function (Request $request) use ($incrementSiteMetric) {
     } catch (\Throwable) {
         $landingSlides = collect();
     }
+    try {
+        $appFeedbacks = DB::table('app_feedbacks')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit(6)
+            ->get();
+    } catch (\Throwable) {
+        $appFeedbacks = collect();
+    }
 
-    return view('welcome', ['landingSlides' => $landingSlides]);
+    return view('welcome', [
+        'landingSlides' => $landingSlides,
+        'appFeedbacks' => $appFeedbacks,
+    ]);
 })->name('welcome');
 
 // Unduh file APK Android KAYUAH
@@ -81,7 +94,7 @@ Route::post('/feedback-apk', function (Request $request) {
         'message.required' => 'Pesan atau ulasan wajib diisi.',
     ]);
 
-    DB::table('app_feedbacks')->insert([
+    $id = DB::table('app_feedbacks')->insertGetId([
         'name' => $data['name'],
         'city' => $data['city'] ?? '',
         'rating' => (int) $data['rating'],
@@ -90,7 +103,17 @@ Route::post('/feedback-apk', function (Request $request) {
         'updated_at' => now(),
     ]);
 
-    return response()->json(['ok' => true, 'message' => 'Terima kasih! Rating dan masukanmu sudah tersimpan.'], 201);
+    return response()->json([
+        'ok' => true,
+        'message' => 'Terima kasih! Rating dan masukanmu sudah tersimpan.',
+        'feedback' => [
+            'id' => $id,
+            'name' => $data['name'],
+            'city' => $data['city'] ?? '',
+            'rating' => (int) $data['rating'],
+            'message' => $data['message'],
+        ],
+    ], 201);
 })->name('apk.feedback');
 
 // Splash animasi KAYUAH + login user biasa & admin

@@ -752,34 +752,54 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
     <div class="wrap">
       <div class="sec-head reveal">
         <span class="tag">Kata pesepeda</span>
-        <h2>Dipercaya komunitas gowes <span class="contoh">contoh</span></h2>
-        <p>Testimoni di bawah ini contoh tampilan untuk preview, bukan kutipan pengguna asli.</p>
+        <h2>Ulasan pengguna KAYUAH</h2>
+        <p>Penilaian dan masukan langsung dari pengguna aplikasi KAYUAH.</p>
       </div>
-      <div class="testi-grid">
-        <article class="testi reveal">
-          <div class="stars" aria-label="Bintang 5 dari 5">★★★★★</div>
-          <p>“Rute ke Pantai Air Manis sinyalnya putus-putus, tapi rekaman KAYUAH tetap utuh dari awal sampai pulang.
-            Peta offline-nya penyelamat.”</p>
-          <div class="testi-who"><span class="avatar" style="background:var(--orange)">RA</span>
-            <div><b>Rian A.</b><span>Pesepeda harian, Padang <span class="contoh">contoh</span></span></div>
-          </div>
-        </article>
-        <article class="testi reveal">
-          <div class="stars" aria-label="Bintang 5 dari 5">★★★★★</div>
-          <p>“Cincin kalorinya bikin saya konsisten. Sekali target 600 kkal tercapai dan animasinya meledak, besoknya
-            pengin mengulang lagi.”</p>
-          <div class="testi-who"><span class="avatar" style="background:var(--green)">SM</span>
-            <div><b>Sari M.</b><span>Pelari pagi, Lubuk Begalung <span class="contoh">contoh</span></span></div>
-          </div>
-        </article>
-        <article class="testi reveal">
-          <div class="stars" aria-label="Bintang 4 dari 5">★★★★☆</div>
-          <p>“Auto-pause-nya akurat, berhenti di warung kopi tidak mengotori data kecepatan. Bagikan rutenya juga rapi
-            buat grup komunitas.”</p>
-          <div class="testi-who"><span class="avatar" style="background:var(--blue)">DP</span>
-            <div><b>Dedi P.</b><span>Komunitas gowes Sumbar <span class="contoh">contoh</span></span></div>
-          </div>
-        </article>
+      <div class="testi-grid" id="testiGrid">
+        @if (isset($appFeedbacks) && $appFeedbacks->isNotEmpty())
+          @php
+            $avatarColors = ['var(--orange)', 'var(--green)', 'var(--blue)'];
+          @endphp
+          @foreach ($appFeedbacks as $i => $fb)
+            @php
+              $parts = preg_split('/\s+/', trim((string) $fb->name));
+              $initials = strtoupper(mb_substr($parts[0] ?? 'K', 0, 1).(isset($parts[1]) ? mb_substr($parts[1], 0, 1) : ''));
+              $stars = str_repeat('★', (int) $fb->rating).str_repeat('☆', max(0, 5 - (int) $fb->rating));
+            @endphp
+            <article class="testi reveal">
+              <div class="stars" aria-label="Bintang {{ $fb->rating }} dari 5">{{ $stars }}</div>
+              <p>“{{ $fb->message }}”</p>
+              <div class="testi-who"><span class="avatar" style="background:{{ $avatarColors[$i % 3] }}">{{ $initials }}</span>
+                <div><b>{{ $fb->name }}</b><span>{{ $fb->city ?: 'Pengguna KAYUAH' }}</span></div>
+              </div>
+            </article>
+          @endforeach
+        @else
+          <article class="testi reveal" data-example-testi="1">
+            <div class="stars" aria-label="Bintang 5 dari 5">★★★★★</div>
+            <p>“Rute ke Pantai Air Manis sinyalnya putus-putus, tapi rekaman KAYUAH tetap utuh dari awal sampai pulang.
+              Peta offline-nya penyelamat.”</p>
+            <div class="testi-who"><span class="avatar" style="background:var(--orange)">RA</span>
+              <div><b>Rian A.</b><span>Pesepeda harian, Padang <span class="contoh">contoh</span></span></div>
+            </div>
+          </article>
+          <article class="testi reveal" data-example-testi="1">
+            <div class="stars" aria-label="Bintang 5 dari 5">★★★★★</div>
+            <p>“Cincin kalorinya bikin saya konsisten. Sekali target 600 kkal tercapai dan animasinya meledak, besoknya
+              pengin mengulang lagi.”</p>
+            <div class="testi-who"><span class="avatar" style="background:var(--green)">SM</span>
+              <div><b>Sari M.</b><span>Pelari pagi, Lubuk Begalung <span class="contoh">contoh</span></span></div>
+            </div>
+          </article>
+          <article class="testi reveal" data-example-testi="1">
+            <div class="stars" aria-label="Bintang 4 dari 5">★★★★☆</div>
+            <p>“Auto-pause-nya akurat, berhenti di warung kopi tidak mengotori data kecepatan. Bagikan rutenya juga rapi
+              buat grup komunitas.”</p>
+            <div class="testi-who"><span class="avatar" style="background:var(--blue)">DP</span>
+              <div><b>Dedi P.</b><span>Komunitas gowes Sumbar <span class="contoh">contoh</span></span></div>
+            </div>
+          </article>
+        @endif
       </div>
 
       <div class="reveal" style="margin-top:36px;background:var(--card);border:2px solid var(--ink);box-shadow:10px 10px 0 var(--orange);padding:26px 24px">
