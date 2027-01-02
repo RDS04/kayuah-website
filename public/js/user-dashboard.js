@@ -85,6 +85,11 @@
 
   var titles = { ringkasan: 'Ringkasan', aktivitas: 'Aktivitas Saya', peta: 'Peta & Rute' };
   function switchSection(name) {
+    if (!titles[name] || !$('section-' + name)) name = 'ringkasan';
+    localStorage.setItem('kayuah_user_section', name);
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', '#' + name);
+    }
     document.querySelectorAll('.nav-item[data-section]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-section') === name);
     });
@@ -99,6 +104,10 @@
       switchSection(btn.getAttribute('data-section'));
     });
   });
+  var initialUserSection = (window.location.hash || '').replace(/^#/, '') || localStorage.getItem('kayuah_user_section') || 'ringkasan';
+  if (initialUserSection && initialUserSection !== 'ringkasan') {
+    switchSection(initialUserSection);
+  }
 
   api('/auth/me').then(function () {
     $('api-status').classList.add('ok');

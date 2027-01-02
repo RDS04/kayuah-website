@@ -100,23 +100,37 @@
 
   var titles = { ringkasan: 'Ringkasan', aktivitas: 'Aktivitas', pengguna: 'Pengguna',
                  peta: 'Peta / Rute', notifikasi: 'Notifikasi', galeri: 'Galeri Landing', ulasan: 'Rating & Ulasan', api: 'API', pengaturan: 'Pengaturan' };
-  document.querySelectorAll('.nav-item[data-section]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      document.querySelectorAll('.nav-item[data-section]').forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      var name = btn.getAttribute('data-section');
-      document.querySelectorAll('.section').forEach(function (s) { s.classList.remove('active'); });
-      $('section-' + name).classList.add('active');
-      $('page-title').textContent = titles[name];
-      $('filters').style.display = (name === 'api' || name === 'pengaturan' || name === 'galeri' || name === 'ulasan') ? 'none' : '';
+  function switchSection(name, skipFetch) {
+    if (!titles[name] || !$('section-' + name)) name = 'ringkasan';
+    localStorage.setItem('kayuah_admin_section', name);
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', '#' + name);
+    }
+    document.querySelectorAll('.nav-item[data-section]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-section') === name);
+    });
+    document.querySelectorAll('.section').forEach(function (s) { s.classList.remove('active'); });
+    $('section-' + name).classList.add('active');
+    $('page-title').textContent = titles[name];
+    $('filters').style.display = (name === 'api' || name === 'pengaturan' || name === 'galeri' || name === 'ulasan') ? 'none' : '';
+    if (!skipFetch) {
       if (name === 'peta') { loadMap(); loadOfflineMaps(); }
       if (name === 'pengguna') loadUsers();
       if (name === 'notifikasi') loadMessages();
       if (name === 'galeri') loadLandingSlides();
       if (name === 'ulasan') loadFeedbacks();
-      if (mobileMq.matches) closeMobileDrawer(false);
+    }
+    if (mobileMq.matches) closeMobileDrawer(false);
+  }
+  document.querySelectorAll('.nav-item[data-section]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      switchSection(btn.getAttribute('data-section'));
     });
   });
+  var initialAdminSection = (window.location.hash || '').replace(/^#/, '') || localStorage.getItem('kayuah_admin_section') || 'ringkasan';
+  if (initialAdminSection && initialAdminSection !== 'ringkasan') {
+    switchSection(initialAdminSection, true);
+  }
 
   /* ---------- Status API ---------- */
   api('/auth/me').then(function () {
@@ -808,6 +822,8 @@
     if ($('section-pengguna').classList.contains('active')) loadUsers();
     if ($('section-peta').classList.contains('active')) { loadMap(); loadOfflineMaps(); }
     if ($('section-notifikasi').classList.contains('active')) loadMessages();
+    if ($('section-galeri').classList.contains('active')) loadLandingSlides();
+    if ($('section-ulasan').classList.contains('active')) loadFeedbacks();
   }
   $('f-range').addEventListener('change', function () { state.range = this.value; reload(); });
   $('f-mode').addEventListener('change', function () { state.mode = this.value; reload(); });
