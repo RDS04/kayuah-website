@@ -46,7 +46,7 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
       </nav>
       <div class="nav-cta">
         <a class="btn btn-ghost" href="{{ route('login') }}">Masuk</a>
-        <button class="btn btn-orange" data-open="unduh">Unduh Aplikasi</button>
+        <a class="btn btn-orange" href="{{ route('apk.download') }}" download="kayuah.apk">Unduh Aplikasi</a>
       </div>
       <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false">☰</button>
     </div>
@@ -58,6 +58,7 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
       <a href="#statistik">Statistik</a>
       <a href="#faq">FAQ</a>
       <a href="{{ route('login') }}">Masuk</a>
+      <a href="{{ route('apk.download') }}" download="kayuah.apk" style="color:#FF7A45">Unduh Aplikasi (APK)</a>
     </nav>
   </header>
 
@@ -84,13 +85,13 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
           peta offline — dari Pantai Padang sampai Tunggul Hitam. Data tersimpan aman di HP, statistik dan target kalori
           harianmu selalu terpantau.</p>
         <div class="hero-cta rise3">
-          <button class="btn btn-orange" data-open="unduh">
+          <a class="btn btn-orange" href="{{ route('apk.download') }}" download="kayuah.apk">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
               stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16" />
             </svg>
             Unduh untuk Android
-          </button>
+          </a>
           <a class="btn btn-ghost" href="#fitur">Lihat Fitur</a>
         </div>
         <p class="hero-note">Gratis dipakai. Tanpa kartu kredit, tanpa wajib daftar untuk mulai merekam.</p>
@@ -827,7 +828,7 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
             <li>Statistik &amp; target kalori harian</li>
             <li>Riwayat aktivitas di HP</li>
           </ul>
-          <button class="btn btn-outline" data-open="unduh">Mulai Gratis</button>
+          <a class="btn btn-outline" href="{{ route('apk.download') }}" download="kayuah.apk">Mulai Gratis</a>
         </article>
         <article class="price hot reveal">
           <span class="flag">Paling lengkap</span>
@@ -865,8 +866,8 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
       <h2>Rute berikutnya <span class="cta-outline">menunggumu</span> di jalan</h2>
       <p>Unduh KAYUAH, unduh peta Padang sekali, lalu gowes sejauh yang kamu mau — sinyal boleh hilang, rekamanmu tidak.
       </p>
-      <button class="btn btn-orange" data-open="unduh" style="font-size:1.08rem;padding:16px 34px">Unduh untuk
-        Android</button>
+      <a class="btn btn-orange" href="{{ route('apk.download') }}" download="kayuah.apk" style="font-size:1.08rem;padding:16px 34px">Unduh untuk
+        Android</a>
       <p style="margin-top:16px;font-size:.92rem;color:#B9C4BA">Gratis · Android 8.0 ke atas · ± 28 MB</p>
     </div>
   </section>

@@ -206,7 +206,7 @@
           '<span class="feat-ic" style="background:' + f.color + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">' + ICONS[f.icon] + '</svg></span>' +
           '<h3 id="modalTitle">' + f.title + '</h3><p>' + f.detail + '</p>' +
           '<ul>' + f.points.map(function (p) { return "<li>" + p + "</li>"; }).join("") + '</ul>' +
-          '<button class="btn btn-orange" data-open="unduh">Unduh KAYUAH Gratis</button>'
+          '<a class="btn btn-orange" href="/unduh-apk" download="kayuah.apk">Unduh KAYUAH Gratis</a>'
         );
         bindOpenButtons(modalBody);
       }
@@ -240,6 +240,16 @@
         $$("[data-open]", scope).forEach(function (b) {
           b.addEventListener("click", function () {
             var key = b.getAttribute("data-open");
+            if (key === "unduh") {
+              var a = document.createElement("a");
+              a.href = "/unduh-apk";
+              a.download = "kayuah.apk";
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              toast("Mengunduh KAYUAH Android (kayuah.apk)…");
+              return;
+            }
             openModal(MODALS[key]);
             var dl = $("#dlAppBtn");
             if (dl) dl.addEventListener("click", function () {
