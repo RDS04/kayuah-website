@@ -170,6 +170,10 @@
         $('nav-badge-messages').textContent = num(d.total_messages);
         $('nav-badge-messages').classList.toggle('hidden', !d.total_messages);
       }
+      if ($('nav-badge-feedbacks')) {
+        $('nav-badge-feedbacks').textContent = num(d.total_feedbacks);
+        $('nav-badge-feedbacks').classList.toggle('hidden', !d.total_feedbacks);
+      }
       renderChart();
       var maxMode = Math.max.apply(null, d.by_mode.map(function (m) { return m.activities; }).concat([1]));
       $('by-mode').innerHTML = d.by_mode.length ? d.by_mode.map(function (m) {
@@ -273,32 +277,67 @@
         attribution: '© OpenStreetMap contributors',
         maxZoom: 19
       });
-      if (mapboxToken) {
-        var mbCustom = L.tileLayer('https://api.mapbox.com/styles/v1/pirex/c1rm0b9glfmepntk9voqs5tjm/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(mapboxToken), {
-          attribution: '© Mapbox © OpenStreetMap contributors',
-          maxZoom: 19
-        });
-        var mbStreets = L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(mapboxToken), {
-          attribution: '© Mapbox © OpenStreetMap contributors',
-          maxZoom: 19
-        });
-        var step = 0;
-        mbCustom.on('tileerror', function () {
-          if (step >= 1) return;
-          step = 1;
-          map.removeLayer(mbCustom);
-          mbStreets.addTo(map);
-        });
-        mbStreets.on('tileerror', function () {
-          if (step >= 2) return;
-          step = 2;
-          map.removeLayer(mbStreets);
-          osmFallback.addTo(map);
-        });
-        mbCustom.addTo(map);
-      } else {
-        osmFallback.addTo(map);
+      var mbCustom = mapboxToken ? L.tileLayer('https://api.mapbox.com/styles/v1/pirex/c1rm0b9glfmepntk9voqs5tjm/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(mapboxToken), {
+        attribution: '© Mapbox © OpenStreetMap contributors',
+        maxZoom: 20
+      }) : osmFallback;
+      var mbSatellite = mapboxToken ? L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(mapboxToken), {
+        attribution: '© Mapbox © Maxar © OpenStreetMap contributors',
+        maxZoom: 20
+      }) : osmFallback;
+      var mbStreets = mapboxToken ? L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(mapboxToken), {
+        attribution: '© Mapbox © OpenStreetMap contributors',
+        maxZoom: 20
+      }) : osmFallback;
+      var activeBaseLayer = null;
+      var currentStyle = localStorage.getItem('kayuah_map_style') || 'mapbox';
+      if (currentStyle !== 'satellite') currentStyle = 'mapbox';
+
+      function applyMapStyle(style) {
+        currentStyle = style === 'satellite' ? 'satellite' : 'mapbox';
+        localStorage.setItem('kayuah_map_style', currentStyle);
+        if (activeBaseLayer && map.hasLayer(activeBaseLayer)) {
+          map.removeLayer(activeBaseLayer);
+        }
+        activeBaseLayer = currentStyle === 'satellite' ? mbSatellite : mbCustom;
+        activeBaseLayer.addTo(map);
+        var toggle = $('admin-map-style-toggle');
+        if (toggle) {
+          toggle.querySelectorAll('[data-map-style]').forEach(function (btn) {
+            var isActive = btn.getAttribute('data-map-style') === currentStyle;
+            btn.classList.toggle('secondary', !isActive);
+          });
+        }
       }
+
+      mbCustom.on('tileerror', function () {
+        if (activeBaseLayer !== mbCustom) return;
+        map.removeLayer(mbCustom);
+        activeBaseLayer = mbStreets;
+        mbStreets.addTo(map);
+      });
+      mbStreets.on('tileerror', function () {
+        if (activeBaseLayer !== mbStreets) return;
+        map.removeLayer(mbStreets);
+        activeBaseLayer = osmFallback;
+        osmFallback.addTo(map);
+      });
+      mbSatellite.on('tileerror', function () {
+        if (activeBaseLayer !== mbSatellite) return;
+        map.removeLayer(mbSatellite);
+        activeBaseLayer = osmFallback;
+        osmFallback.addTo(map);
+      });
+
+      var toggleEl = $('admin-map-style-toggle');
+      if (toggleEl) {
+        toggleEl.querySelectorAll('[data-map-style]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            applyMapStyle(btn.getAttribute('data-map-style'));
+          });
+        });
+      }
+      applyMapStyle(currentStyle);
       mapLayer = L.layerGroup().addTo(map);
     }
     setTimeout(function () { map.invalidateSize(); }, 80);
@@ -546,6 +585,10 @@
     return api('/admin/feedbacks?' + p.toString()).then(function (res) {
       if ($('fb-avg-rating')) $('fb-avg-rating').innerHTML = (res.avg_rating || 0) + ' <small>★</small>';
       if ($('fb-total-count')) $('fb-total-count').textContent = num(res.total_count || 0);
+      if ($('nav-badge-feedbacks')) {
+        $('nav-badge-feedbacks').textContent = num(res.total_count || 0);
+        $('nav-badge-feedbacks').classList.toggle('hidden', !res.total_count);
+      }
       var rows = res.data || [];
       $('feedbacks-body').innerHTML = rows.length ? rows.map(function (f) {
         var stars = '★'.repeat(Number(f.rating || 0)) + '☆'.repeat(Math.max(0, 5 - Number(f.rating || 0)));

@@ -149,13 +149,19 @@
             <div class="panel">
                 <div class="head" style="flex-wrap:wrap;gap:.8rem">
                     <h3>Peta &amp; Rute yang Pernah Kamu Rekam</h3>
-                    <label style="font-size:.88rem;color:var(--muted);display:flex;align-items:center;gap:.45rem">
-                        Pilih Rute
-                        <select id="u-map-activity" style="padding:.45rem .65rem;border:1px solid var(--border);border-radius:9px;background:#fff;max-width:280px">
-                            <option value="latest">Rute terbaru</option>
-                            <option value="all">Semua rute</option>
-                        </select>
-                    </label>
+                    <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+                        <div class="map-style-toggle" id="user-map-style-toggle" role="group" aria-label="Tampilan peta" style="display:flex;gap:.4rem">
+                            <button type="button" class="btn small" data-map-style="mapbox">Mapbox</button>
+                            <button type="button" class="btn small secondary" data-map-style="satellite">Satelit</button>
+                        </div>
+                        <label style="font-size:.88rem;color:var(--muted);display:flex;align-items:center;gap:.45rem">
+                            Pilih Rute
+                            <select id="u-map-activity" style="padding:.45rem .65rem;border:1px solid var(--border);border-radius:9px;background:#fff;max-width:280px">
+                                <option value="latest">Rute terbaru</option>
+                                <option value="all">Semua rute</option>
+                            </select>
+                        </label>
+                    </div>
                 </div>
                 <div id="user-map"></div>
                 <p class="sample-note" style="margin-top:.7rem">

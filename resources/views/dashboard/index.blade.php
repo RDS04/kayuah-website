@@ -84,6 +84,7 @@
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                 </svg>
                 <span class="nav-label">Rating &amp; Ulasan</span>
+                <span class="nav-pill hidden" id="nav-badge-feedbacks">0</span>
             </button>
             <div class="sidebar-group" aria-hidden="true" style="margin-top:.55rem">Sistem</div>
             <button class="nav-item" data-section="api" title="API">
@@ -239,7 +240,13 @@
         {{-- PETA --}}
         <section class="section" id="section-peta">
             <div class="panel" style="margin-bottom:1rem">
-                <h3>Rute aktivitas di Padang (dilihat dari atas)</h3>
+                <div class="head" style="flex-wrap:wrap;gap:.8rem">
+                    <h3>Rute aktivitas di Padang (dilihat dari atas)</h3>
+                    <div class="map-style-toggle" id="admin-map-style-toggle" role="group" aria-label="Tampilan peta" style="display:flex;gap:.4rem">
+                        <button type="button" class="btn small" data-map-style="mapbox">Mapbox</button>
+                        <button type="button" class="btn small secondary" data-map-style="satellite">Satelit</button>
+                    </div>
+                </div>
                 <div id="map"></div>
                 <p class="sample-note" style="margin-top:.7rem">
                     Garis oranye = <code>route_points</code> aktivitas terbaru sesuai filter.
