@@ -9,10 +9,10 @@ Route::view('/', 'welcome')->name('welcome');
 
 // Unduh file APK Android KAYUAH
 Route::get('/unduh-apk', function () {
-    $path = public_path('downloads/kayuh-app.apk');
+    $path = public_path('downloads/kayuah.apk');
     abort_unless(is_file($path), 404, 'File APK belum tersedia di server.');
 
-    return response()->download($path, 'kayuh-android.apk', [
+    return response()->download($path, 'kayuah.apk', [
         'Content-Type' => 'application/vnd.android.package-archive',
     ]);
 })->name('apk.download');

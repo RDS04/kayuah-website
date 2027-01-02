@@ -217,7 +217,7 @@
           '<h3 id="modalTitle">KAYUAH untuk Android</h3>' +
           '<p>Versi Android siap dipasang: rekam rute offline, peta Padang, dan target kalori harian. Ukuran unduhan ± 55 MB, Android 8.0 ke atas.</p>' +
           '<ul><li>Gratis, tanpa kartu kredit</li><li>Terhubung langsung ke akun web KAYUAH</li><li>Peta offline diunduh terpisah sesuai area</li></ul>' +
-          '<a class="btn btn-orange" id="dlAppBtn" href="/unduh-apk" download="kayuh-android.apk">Unduh APK Sekarang</a>' +
+          '<a class="btn btn-orange" id="dlAppBtn" href="/unduh-apk" download="kayuah.apk">Unduh APK Sekarang</a>' +
           '<p style="margin-top:12px;font-size:.9rem">Izinkan pemasangan dari sumber tepercaya di Android bila diminta.</p>',
         premium:
           '<span class="tag">Premium · contoh</span>' +
@@ -244,7 +244,7 @@
             var dl = $("#dlAppBtn");
             if (dl) dl.addEventListener("click", function () {
               closeModal();
-              toast("Mengunduh KAYUAH Android (kayuh-android.apk)…");
+              toast("Mengunduh KAYUAH Android (kayuah.apk)…");
             });
             var pr = $("#premiumBtn");
             if (pr) pr.addEventListener("click", function () {
