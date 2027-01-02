@@ -5,18 +5,11 @@
 @include('partials.splash')
 
 <div class="auth-wrap">
-    <section class="auth-hero">
-        @include('partials.logo')
-        <h1>Rekap semua kayuhan, satu dashboard.</h1>
-        <p>Website admin desktop KAYUAH terhubung lewat API yang sama dengan aplikasi HP:
-           aktivitas yang direkam pengguna dari HP langsung muncul di rekap admin.</p>
-        <div class="hero-stats">
-            <div><b>5 mode</b><span>Sepeda · Lari · Jalan · Motor · Mobil</span></div>
-            <div><b>API</b><span>Laravel Sanctum, siap untuk Flutter</span></div>
-            <div><b>Padang</b><span>Rute dari atas, ekspor CSV</span></div>
-        </div>
-        <p class="sample-note">Data contoh pratinjau dari seeder — bukan data pengguna asli.</p>
-    </section>
+    @include('partials.auth-hero', [
+        'badge' => 'REKAM RUTE • OFFLINE-FIRST',
+        'headline' => 'Rekam setiap kayuhan, lari, dan perjalananmu.',
+        'subtitle' => 'Pantau jarak, kenaikan elevasi, kecepatan, dan peta rute secara menyeluruh di aplikasi HP maupun web KAYUAH.',
+    ])
 
     <main class="auth-panel">
         <div class="auth-card">

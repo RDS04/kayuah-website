@@ -3,14 +3,11 @@
 <head>@include('partials.head', ['title' => 'Daftar'])</head>
 <body>
 <div class="auth-wrap">
-    <section class="auth-hero">
-        @include('partials.logo')
-        <h1>Mulai kayuh, datamu tercatat.</h1>
-        <p>Akun yang sama dipakai di aplikasi HP KAYUAH dan website ini —
-           satu API, satu database.</p>
-        <p class="sample-note">Pendaftaran web membuat akun role pengguna biasa.
-           Akun admin dibuat lewat seeder/terminal.</p>
-    </section>
+    @include('partials.auth-hero', [
+        'badge' => 'GABUNG KOMUNITAS KAYUAH',
+        'headline' => 'Mulai perjalananmu, simpan semua rute.',
+        'subtitle' => 'Satu akun KAYUAH untuk merekam aktivitas olahraga, melihat statistik mingguan, dan terhubung dengan teman.',
+    ])
 
     <main class="auth-panel">
         <div class="auth-card">
