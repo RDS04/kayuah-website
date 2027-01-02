@@ -155,6 +155,8 @@
       $('s-distance').innerHTML = km(d.total_distance_km) + ' <small>km</small>';
       $('s-duration').textContent = duration(d.total_duration_seconds);
       $('s-calories').innerHTML = num(d.total_calories) + ' <small>kkal</small>';
+      if ($('s-visits')) $('s-visits').textContent = num(d.total_website_visits || 0);
+      if ($('s-apk-downloads')) $('s-apk-downloads').textContent = num(d.total_apk_downloads || 0);
       if ($('nav-badge-activities')) {
         $('nav-badge-activities').textContent = num(d.total_activities);
         $('nav-badge-activities').classList.toggle('hidden', !d.total_activities);

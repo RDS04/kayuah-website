@@ -162,6 +162,8 @@
                 <div class="stat"><div class="label">Total jarak</div><div class="value" id="s-distance">–</div></div>
                 <div class="stat"><div class="label">Total waktu</div><div class="value" id="s-duration">–</div></div>
                 <div class="stat"><div class="label">Total kalori</div><div class="value" id="s-calories">–</div></div>
+                <div class="stat"><div class="label">Kunjungan website</div><div class="value" id="s-visits">–</div></div>
+                <div class="stat"><div class="label">Unduhan APK</div><div class="value" id="s-apk-downloads">–</div></div>
             </div>
             <div class="grid-2">
                 <div class="panel">

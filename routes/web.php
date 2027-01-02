@@ -2,11 +2,29 @@
 
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
+// Helper pencatat metrik kunjungan & unduhan APK
+$incrementSiteMetric = static function (string $key): void {
+    try {
+        DB::statement(
+            'INSERT INTO site_metrics (metric_key, metric_value, updated_at) VALUES (?, 1, NOW()) '
+            .'ON DUPLICATE KEY UPDATE metric_value = metric_value + 1, updated_at = NOW()',
+            [$key]
+        );
+    } catch (\Throwable) {
+    }
+};
+
 // Landing page KAYUAH
-Route::get('/', function () {
+Route::get('/', function (Request $request) use ($incrementSiteMetric) {
+    if (! $request->session()->has('counted_visit')) {
+        $request->session()->put('counted_visit', true);
+        $incrementSiteMetric('website_visits');
+    }
+
     $landingSlides = collect();
     try {
         $landingSlides = DB::table('landing_slides')
@@ -21,9 +39,10 @@ Route::get('/', function () {
 })->name('welcome');
 
 // Unduh file APK Android KAYUAH
-Route::get('/unduh-apk', function () {
+Route::get('/unduh-apk', function () use ($incrementSiteMetric) {
     $path = public_path('downloads/kayuah.apk');
     abort_unless(is_file($path), 404, 'File APK belum tersedia di server.');
+    $incrementSiteMetric('apk_downloads');
 
     return response()->download($path, 'kayuah.apk', [
         'Content-Type' => 'application/vnd.android.package-archive',

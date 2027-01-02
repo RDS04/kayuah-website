@@ -62,6 +62,13 @@ class AdminController extends Controller
                 'distance_km' => round((float) $r->distance_km, 2),
             ]);
 
+        $metrics = [];
+        try {
+            $metrics = DB::table('site_metrics')->pluck('metric_value', 'metric_key')->all();
+        } catch (\Throwable) {
+            $metrics = [];
+        }
+
         return response()->json([
             'data' => [
                 'total_users' => User::where('role', 'user')->count(),
@@ -73,6 +80,8 @@ class AdminController extends Controller
                 'total_offline_maps' => DB::table('offline_maps')->count(),
                 'total_messages' => DB::table('user_messages')->count(),
                 'total_follows' => DB::table('user_follows')->count(),
+                'total_website_visits' => (int) ($metrics['website_visits'] ?? 0),
+                'total_apk_downloads' => (int) ($metrics['apk_downloads'] ?? 0),
                 'monthly' => $monthly,
                 'by_mode' => $byMode,
                 'top_users' => $topUsers,
