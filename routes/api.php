@@ -14,31 +14,35 @@ use Illuminate\Support\Facades\Route;
 | Autentikasi token: Laravel Sanctum (header Authorization: Bearer ...).
 */
 
-Route::post('/auth/register', [AuthController::class, 'register']);
-Route::post('/auth/login', [AuthController::class, 'login']);
+Route::middleware('throttle:10,1')->group(function () {
+    Route::post('/auth/register', [AuthController::class, 'register']);
+    Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::post('/signup', [MobileApiController::class, 'signup']);
+    Route::post('/login', [MobileApiController::class, 'login']);
+    Route::post('/auth/google/exchange', [MobileApiController::class, 'googleExchange']);
+});
 
-// Endpoint kompatibel aplikasi HP Flutter (`kayuh`) di domain hosting
-Route::post('/signup', [MobileApiController::class, 'signup']);
-Route::post('/login', [MobileApiController::class, 'login']);
-Route::post('/auth/google/exchange', [MobileApiController::class, 'googleExchange']);
 Route::get('/auth/google/callback', [MobileApiController::class, 'googleCallback']);
-Route::get('/auth/google/status', [MobileApiController::class, 'googleStatus']);
-Route::get('/activities', [MobileApiController::class, 'activitiesIndex']);
-Route::post('/activities', [MobileApiController::class, 'activitiesStore']);
-Route::delete('/activities', [MobileApiController::class, 'activitiesDestroy']);
-Route::get('/offline-maps', [MobileApiController::class, 'offlineMapsIndex']);
-Route::post('/offline-maps', [MobileApiController::class, 'offlineMapsStore']);
-Route::delete('/offline-maps', [MobileApiController::class, 'offlineMapsDestroy']);
-Route::get('/profile/follows', [MobileApiController::class, 'profileFollows']);
-Route::post('/profile/follow', [MobileApiController::class, 'profileFollowToggle']);
-Route::get('/messages', [MobileApiController::class, 'messagesIndex']);
-Route::post('/messages', [MobileApiController::class, 'messagesStore']);
-Route::post('/messages/read', [MobileApiController::class, 'messagesRead']);
-Route::post('/web-sso-token', [MobileApiController::class, 'webSsoToken']);
+Route::get('/auth/google/status', [MobileApiController::class, 'googleStatus'])->middleware('throttle:60,1');
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::post('/logout', [MobileApiController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
+
+    // Endpoint aplikasi HP Flutter (`kayuh`) — wajib Bearer token Sanctum & terikat ke user login
+    Route::get('/activities', [MobileApiController::class, 'activitiesIndex']);
+    Route::post('/activities', [MobileApiController::class, 'activitiesStore']);
+    Route::delete('/activities', [MobileApiController::class, 'activitiesDestroy']);
+    Route::get('/offline-maps', [MobileApiController::class, 'offlineMapsIndex']);
+    Route::post('/offline-maps', [MobileApiController::class, 'offlineMapsStore']);
+    Route::delete('/offline-maps', [MobileApiController::class, 'offlineMapsDestroy']);
+    Route::get('/profile/follows', [MobileApiController::class, 'profileFollows']);
+    Route::post('/profile/follow', [MobileApiController::class, 'profileFollowToggle']);
+    Route::get('/messages', [MobileApiController::class, 'messagesIndex']);
+    Route::post('/messages', [MobileApiController::class, 'messagesStore']);
+    Route::post('/messages/read', [MobileApiController::class, 'messagesRead']);
+    Route::post('/web-sso-token', [MobileApiController::class, 'webSsoToken']);
 
     // Ringkasan aktivitas (Sanctum)
     Route::get('/activities/summary', [ActivityController::class, 'summary']);

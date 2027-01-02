@@ -288,11 +288,12 @@ class AdminController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'subtitle' => ['nullable', 'string', 'max:320'],
-            'image' => ['required', 'image', 'max:5120'],
+            'image' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
             'title.required' => 'Judul wajib diisi.',
             'image.required' => 'Gambar wajib dipilih.',
             'image.image' => 'File harus berupa gambar (JPG, PNG, WEBP).',
+            'image.mimes' => 'Format gambar yang diizinkan hanya JPG, JPEG, PNG, atau WEBP.',
             'image.max' => 'Ukuran gambar maksimal 5 MB.',
         ]);
 
@@ -301,7 +302,11 @@ class AdminController extends Controller
         if (! is_dir($dir)) {
             mkdir($dir, 0755, true);
         }
-        $filename = uniqid('slide_', true).'.'.$file->getClientOriginalExtension();
+        $ext = strtolower((string) ($file->guessExtension() ?: 'jpg'));
+        if (! in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            $ext = 'jpg';
+        }
+        $filename = bin2hex(random_bytes(16)).'.'.$ext;
         $file->move($dir, $filename);
         $relativePath = 'uploads/landing-slides/'.$filename;
 

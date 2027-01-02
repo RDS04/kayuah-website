@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /**
@@ -48,8 +49,12 @@ class MobileApiController extends Controller
             'role' => 'user',
         ]);
 
+        $token = $user->createToken('kayuh-mobile')->plainTextToken;
+
         return response()->json([
             'ok' => true,
+            'token' => $token,
+            'token_type' => 'Bearer',
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -70,22 +75,46 @@ class MobileApiController extends Controller
             ], 400);
         }
 
+        $throttleKey = 'mobile-login:'.$email.'|'.$request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return response()->json([
+                'ok' => false,
+                'message' => "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik.",
+            ], 429);
+        }
+
         $user = User::where('email', $email)->first();
         if (! $user || ! Hash::check($password, (string) $user->password)) {
+            RateLimiter::hit($throttleKey, 60);
+
             return response()->json([
                 'ok' => false,
                 'message' => 'Email atau password salah.',
             ], 401);
         }
 
+        RateLimiter::clear($throttleKey);
+        $token = $user->createToken('kayuh-mobile')->plainTextToken;
+
         return response()->json([
             'ok' => true,
+            'token' => $token,
+            'token_type' => 'Bearer',
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
             ],
         ]);
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        $request->user()?->currentAccessToken()?->delete();
+
+        return response()->json(['ok' => true, 'message' => 'Keluar berhasil. Token dicabut.']);
     }
 
     public function googleExchange(Request $request): JsonResponse
@@ -169,8 +198,12 @@ class MobileApiController extends Controller
             ]);
         }
 
+        $token = $user->createToken('kayuh-mobile')->plainTextToken;
+
         return response()->json([
             'ok' => true,
+            'token' => $token,
+            'token_type' => 'Bearer',
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -223,6 +256,7 @@ class MobileApiController extends Controller
         if ($state !== '') {
             Cache::put("google_oauth:{$state}", [
                 'status' => 'done',
+                'token' => $payload['token'] ?? null,
                 'user' => $payload['user'],
             ], now()->addMinutes(3));
         }
@@ -247,6 +281,8 @@ class MobileApiController extends Controller
             return response()->json([
                 'ok' => true,
                 'status' => 'done',
+                'token' => $entry['token'] ?? null,
+                'token_type' => 'Bearer',
                 'user' => $entry['user'],
             ]);
         }
@@ -260,15 +296,10 @@ class MobileApiController extends Controller
 
     public function activitiesIndex(Request $request): JsonResponse
     {
-        if ($request->bearerToken() && $sanctumUser = auth('sanctum')->user()) {
-            $request->setUserResolver(fn () => $sanctumUser);
+        $userId = (int) $request->user()->id;
 
+        if ($request->query('page') || $request->query('mode') || $request->query('per_page')) {
             return app(ActivityController::class)->index($request);
-        }
-
-        $userId = (int) $request->query('userId', 0);
-        if ($userId <= 0) {
-            return response()->json(['ok' => false, 'message' => 'userId wajib diisi.'], 400);
         }
 
         $rows = DB::table('activities')
@@ -288,16 +319,11 @@ class MobileApiController extends Controller
 
     public function activitiesStore(Request $request): JsonResponse
     {
-        if ($request->bearerToken() && $sanctumUser = auth('sanctum')->user()) {
-            $request->setUserResolver(fn () => $sanctumUser);
-
+        if (! $request->has('title') || $request->has('distance_km')) {
             return app(ActivityController::class)->store($request);
         }
 
-        $userId = (int) $request->input('userId', 0);
-        if ($userId <= 0) {
-            return response()->json(['ok' => false, 'message' => 'userId wajib diisi.'], 400);
-        }
+        $userId = (int) $request->user()->id;
 
         $title = trim((string) $request->input('title', 'Aktivitas')) ?: 'Aktivitas';
         $sportType = trim((string) $request->input('sportType', 'Sepeda')) ?: 'Sepeda';
@@ -376,12 +402,12 @@ class MobileApiController extends Controller
 
     public function activitiesDestroy(Request $request): JsonResponse
     {
-        $userId = (int) $request->query('userId', 0);
+        $userId = (int) $request->user()->id;
         $title = trim((string) $request->query('title', ''));
         $startTimeRaw = (string) $request->query('startTime', '');
 
-        if ($userId <= 0 || $title === '' || $startTimeRaw === '') {
-            return response()->json(['ok' => false, 'message' => 'userId, title, dan startTime wajib diisi.'], 400);
+        if ($title === '' || $startTimeRaw === '') {
+            return response()->json(['ok' => false, 'message' => 'title dan startTime wajib diisi.'], 400);
         }
 
         $startTime = Carbon::parse($startTimeRaw);
@@ -399,10 +425,7 @@ class MobileApiController extends Controller
 
     public function offlineMapsIndex(Request $request): JsonResponse
     {
-        $userId = (int) $request->query('userId', 0);
-        if ($userId <= 0) {
-            return response()->json(['ok' => false, 'message' => 'userId wajib diisi.'], 400);
-        }
+        $userId = (int) $request->user()->id;
 
         $maps = DB::table('offline_maps')
             ->select('area_id', 'name', 'detail', 'size_mb', 'downloaded_at')
@@ -415,10 +438,10 @@ class MobileApiController extends Controller
 
     public function offlineMapsStore(Request $request): JsonResponse
     {
-        $userId = (int) $request->input('userId', 0);
+        $userId = (int) $request->user()->id;
         $areaId = trim((string) $request->input('areaId', ''));
-        if ($userId <= 0 || $areaId === '') {
-            return response()->json(['ok' => false, 'message' => 'userId dan areaId wajib diisi.'], 400);
+        if ($areaId === '') {
+            return response()->json(['ok' => false, 'message' => 'areaId wajib diisi.'], 400);
         }
 
         DB::table('offline_maps')->updateOrInsert(
@@ -437,10 +460,10 @@ class MobileApiController extends Controller
 
     public function offlineMapsDestroy(Request $request): JsonResponse
     {
-        $userId = (int) $request->query('userId', 0);
+        $userId = (int) $request->user()->id;
         $areaId = trim((string) $request->query('areaId', ''));
-        if ($userId <= 0 || $areaId === '') {
-            return response()->json(['ok' => false, 'message' => 'userId dan areaId wajib diisi.'], 400);
+        if ($areaId === '') {
+            return response()->json(['ok' => false, 'message' => 'areaId wajib diisi.'], 400);
         }
 
         DB::table('offline_maps')
@@ -453,15 +476,7 @@ class MobileApiController extends Controller
 
     public function profileFollows(Request $request): JsonResponse
     {
-        $userId = (int) $request->query('userId', 0);
-        if ($userId <= 0) {
-            return response()->json([
-                'ok' => true,
-                'followingCount' => 0,
-                'followersCount' => 0,
-                'users' => [],
-            ]);
-        }
+        $userId = (int) $request->user()->id;
 
         $followingCount = DB::table('user_follows')->where('follower_id', $userId)->count();
         $followersCount = DB::table('user_follows')->where('following_id', $userId)->count();
@@ -547,10 +562,10 @@ class MobileApiController extends Controller
 
     public function profileFollowToggle(Request $request): JsonResponse
     {
-        $followerId = (int) $request->input('followerId', 0);
+        $followerId = (int) $request->user()->id;
         $followingId = (int) $request->input('followingId', 0);
-        if ($followerId <= 0 || $followingId <= 0 || $followerId === $followingId) {
-            return response()->json(['ok' => false, 'message' => 'followerId dan followingId tidak valid.'], 400);
+        if ($followingId <= 0 || $followerId === $followingId || ! User::where('id', $followingId)->exists()) {
+            return response()->json(['ok' => false, 'message' => 'followingId tidak valid.'], 400);
         }
 
         $existing = DB::table('user_follows')
@@ -592,10 +607,7 @@ class MobileApiController extends Controller
 
     public function messagesIndex(Request $request): JsonResponse
     {
-        $userId = (int) $request->query('userId', 0);
-        if ($userId <= 0) {
-            return response()->json(['ok' => true, 'unreadCount' => 0, 'messages' => []]);
-        }
+        $userId = (int) $request->user()->id;
 
         $rows = DB::table('user_messages')
             ->where('user_id', $userId)
@@ -623,13 +635,13 @@ class MobileApiController extends Controller
 
     public function messagesStore(Request $request): JsonResponse
     {
-        $userId = (int) $request->input('userId', 0);
+        $userId = (int) $request->user()->id;
         $type = trim((string) $request->input('type', 'info'));
         $title = trim((string) $request->input('title', ''));
         $body = trim((string) $request->input('body', ''));
 
-        if ($userId <= 0 || $title === '') {
-            return response()->json(['ok' => false, 'message' => 'userId dan title wajib diisi.'], 400);
+        if ($title === '') {
+            return response()->json(['ok' => false, 'message' => 'title wajib diisi.'], 400);
         }
 
         $id = DB::table('user_messages')->insertGetId([
@@ -646,27 +658,18 @@ class MobileApiController extends Controller
 
     public function messagesRead(Request $request): JsonResponse
     {
-        $userId = (int) $request->input('userId', 0);
-        if ($userId > 0) {
-            DB::table('user_messages')
-                ->where('user_id', $userId)
-                ->where('is_read', 0)
-                ->update(['is_read' => 1]);
-        }
+        $userId = (int) $request->user()->id;
+        DB::table('user_messages')
+            ->where('user_id', $userId)
+            ->where('is_read', 0)
+            ->update(['is_read' => 1]);
 
         return response()->json(['ok' => true]);
     }
 
     public function webSsoToken(Request $request): JsonResponse
     {
-        $userId = (int) $request->input('userId', 0);
-        if ($userId <= 0) {
-            return response()->json(['ok' => false, 'message' => 'userId wajib diisi.'], 400);
-        }
-
-        if (! User::where('id', $userId)->exists()) {
-            return response()->json(['ok' => false, 'message' => 'Akun tidak ditemukan.'], 404);
-        }
+        $userId = (int) $request->user()->id;
 
         $token = bin2hex(random_bytes(24));
         DB::table('web_sso_tokens')->insert([
