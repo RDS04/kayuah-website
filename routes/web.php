@@ -4,8 +4,10 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\DashboardController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 // Helper pencatat metrik unik per akun / pengunjung (tidak dihitung ganda)
@@ -40,8 +42,71 @@ $incrementSiteMetric = static function (Request $request, string $key): void {
     }
 };
 
+// Helper ambil info rilis APK terbaru dari GitHub Releases (otomatis terupdate saat rilis baru)
+$getLatestApkRelease = static function (): array {
+    $cached = Cache::get('kayuah_latest_apk_release');
+    if (is_array($cached) && ! empty($cached['apk_url'])) {
+        return $cached;
+    }
+
+    $result = ['version' => null, 'apk_url' => null, 'size_mb' => null];
+
+    try {
+        $resp = Http::timeout(5)
+            ->withHeaders([
+                'Accept' => 'application/vnd.github+json',
+                'User-Agent' => 'KAYUAH-Web',
+            ])
+            ->get('https://api.github.com/repos/RDS04/kayuah/releases/latest');
+
+        if ($resp->successful()) {
+            $data = $resp->json();
+            $tag = trim((string) ($data['tag_name'] ?? ''));
+            $assets = is_array($data['assets'] ?? null) ? $data['assets'] : [];
+            foreach ($assets as $asset) {
+                $name = strtolower((string) ($asset['name'] ?? ''));
+                if (str_ends_with($name, '.apk') && ! empty($asset['browser_download_url'])) {
+                    $size = (int) ($asset['size'] ?? 0);
+                    $result = [
+                        'version' => $tag !== '' ? (str_starts_with(strtolower($tag), 'v') ? $tag : 'v'.$tag) : null,
+                        'apk_url' => (string) $asset['browser_download_url'],
+                        'size_mb' => $size > 0 ? round($size / 1048576, 1) : null,
+                    ];
+                    break;
+                }
+            }
+        }
+    } catch (\Throwable) {
+    }
+
+    if (empty($result['apk_url'])) {
+        try {
+            $resp = Http::timeout(4)->get('https://raw.githubusercontent.com/RDS04/kayuah/main/version.json');
+            if ($resp->successful()) {
+                $data = $resp->json();
+                $ver = trim((string) ($data['version'] ?? ''));
+                $url = trim((string) ($data['apk_url'] ?? ''));
+                if ($url !== '') {
+                    $result = [
+                        'version' => $ver !== '' ? (str_starts_with(strtolower($ver), 'v') ? $ver : 'v'.$ver) : null,
+                        'apk_url' => $url,
+                        'size_mb' => null,
+                    ];
+                }
+            }
+        } catch (\Throwable) {
+        }
+    }
+
+    if (! empty($result['apk_url'])) {
+        Cache::put('kayuah_latest_apk_release', $result, now()->addMinutes(3));
+    }
+
+    return $result;
+};
+
 // Landing page KAYUAH
-Route::get('/', function (Request $request) use ($incrementSiteMetric) {
+Route::get('/', function (Request $request) use ($incrementSiteMetric, $getLatestApkRelease) {
     $incrementSiteMetric($request, 'website_visits');
 
     $landingSlides = collect();
@@ -64,14 +129,25 @@ Route::get('/', function (Request $request) use ($incrementSiteMetric) {
         $appFeedbacks = collect();
     }
 
+    $apkRelease = $getLatestApkRelease();
+
     return view('welcome', [
         'landingSlides' => $landingSlides,
         'appFeedbacks' => $appFeedbacks,
+        'latestApkVersion' => $apkRelease['version'],
+        'latestApkSizeMb' => $apkRelease['size_mb'],
     ]);
 })->name('welcome');
 
-// Unduh file APK Android KAYUAH
-Route::get('/unduh-apk', function (Request $request) use ($incrementSiteMetric) {
+// Unduh file APK Android KAYUAH (selalu versi terbaru dari GitHub Releases, fallback lokal)
+Route::get('/unduh-apk', function (Request $request) use ($incrementSiteMetric, $getLatestApkRelease) {
+    $apkRelease = $getLatestApkRelease();
+    if (! empty($apkRelease['apk_url'])) {
+        $incrementSiteMetric($request, 'apk_downloads');
+
+        return redirect()->away($apkRelease['apk_url']);
+    }
+
     $path = public_path('downloads/kayuah.apk');
     abort_unless(is_file($path), 404, 'File APK belum tersedia di server.');
     $incrementSiteMetric($request, 'apk_downloads');

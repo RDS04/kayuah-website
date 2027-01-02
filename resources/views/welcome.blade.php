@@ -106,7 +106,7 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
               stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16" />
             </svg>
-            Unduh untuk Android
+            Unduh untuk Android{{ !empty($latestApkVersion) ? ' (' . $latestApkVersion . ')' : '' }}
           </a>
           <a class="btn btn-ghost" href="#fitur">Lihat Fitur</a>
         </div>
@@ -892,8 +892,8 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
       <p>Unduh KAYUAH, unduh peta Padang sekali, lalu gowes sejauh yang kamu mau — sinyal boleh hilang, rekamanmu tidak.
       </p>
       <a class="btn btn-orange" href="{{ route('apk.download') }}" download="kayuah.apk" style="font-size:1.08rem;padding:16px 34px">Unduh untuk
-        Android</a>
-      <p style="margin-top:16px;font-size:.92rem;color:#B9C4BA">Gratis · Android 8.0 ke atas · ± 28 MB</p>
+        Android{{ !empty($latestApkVersion) ? ' (' . $latestApkVersion . ')' : '' }}</a>
+      <p style="margin-top:16px;font-size:.92rem;color:#B9C4BA">Gratis · {{ !empty($latestApkVersion) ? 'Versi ' . $latestApkVersion . ' · ' : '' }}Android 8.0 ke atas · {{ !empty($latestApkSizeMb) ? $latestApkSizeMb . ' MB' : '± 55 MB' }}</p>
     </div>
   </section>
 
