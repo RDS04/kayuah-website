@@ -8,4 +8,4 @@
     <canvas></canvas>
     <div class="skip">Ketuk untuk melewati</div>
 </div>
-<script src="{{ asset('js/splash.js') }}"></script>
+<script src="{{ asset('js/splash.js') }}?v={{ @filemtime(public_path('js/splash.js')) ?: 2 }}"></script>

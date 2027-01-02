@@ -51,7 +51,7 @@
   }
 
   function getLetterXs(W) {
-    var w = Math.min(W * 0.70, 460);
+    var w = Math.min(W * 0.66, 400);
     var start = (W - w) / 2;
     var xs = [];
     for (var i = 0; i < 6; i++) xs.push(start + w * (i + 0.5) / 6);
@@ -75,7 +75,7 @@
     var xs = getLetterXs(W);
     var riderX = getRiderX(W, p);
     var baseY = cy + H * 0.08;
-    var fontSize = clamp(W * 0.115, 34, 78);
+    var fontSize = clamp(W * 0.095, 28, 64);
 
     // Garis lantai oranye
     ctx.save();
@@ -141,7 +141,7 @@
     if (exit >= 1) return;
     var x = getRiderX(W, p);
     var groundY = cy + H * 0.08;
-    var r = clamp(W * 0.052, 16, 34);
+    var r = clamp(W * 0.048, 15, 30);
     var rearX = x - r * 2.1, rearY = groundY - r;
     var frontX = x + r * 0.5, frontY = groundY - r;
     var spin = p * 38 + exit * 28;
