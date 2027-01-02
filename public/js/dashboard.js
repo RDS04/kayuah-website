@@ -434,6 +434,72 @@
       '<circle cx="' + sx(points[points.length - 1][1]) + '" cy="' + sy(points[points.length - 1][0]) + '" r="6" fill="#23201D"/>' +
       '</svg><p class="sample-note">Garis rute dilihat dari atas · hijau = mulai, hitam = selesai.</p>';
   }
+  var detailMap = null;
+  function renderDetailMap(containerId, toggleId, points) {
+    if (detailMap) {
+      detailMap.remove();
+      detailMap = null;
+    }
+    var el = $(containerId);
+    if (!el || !points || points.length < 2) return;
+    if (typeof L === 'undefined') {
+      el.outerHTML = routeSvg(points);
+      return;
+    }
+    var mapboxToken = window.KAYUAH.mapboxToken;
+    var osmFallback = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
+      maxZoom: 19
+    });
+    var mbCustom = mapboxToken ? L.tileLayer('https://api.mapbox.com/styles/v1/pirex/c1rm0b9glfmepntk9voqs5tjm/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(mapboxToken), {
+      attribution: '© Mapbox © OpenStreetMap contributors',
+      maxZoom: 20
+    }) : osmFallback;
+    var mbSatellite = mapboxToken ? L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(mapboxToken), {
+      attribution: '© Mapbox © Maxar © OpenStreetMap contributors',
+      maxZoom: 20
+    }) : osmFallback;
+
+    detailMap = L.map(containerId, { zoomControl: true });
+    var activeLayer = null;
+    var style = localStorage.getItem('kayuah_map_style') === 'satellite' ? 'satellite' : 'mapbox';
+    function setStyle(s) {
+      style = s === 'satellite' ? 'satellite' : 'mapbox';
+      localStorage.setItem('kayuah_map_style', style);
+      if (activeLayer && detailMap.hasLayer(activeLayer)) detailMap.removeLayer(activeLayer);
+      activeLayer = style === 'satellite' ? mbSatellite : mbCustom;
+      activeLayer.addTo(detailMap);
+      var tg = $(toggleId);
+      if (tg) {
+        tg.querySelectorAll('[data-map-style]').forEach(function (btn) {
+          btn.classList.toggle('secondary', btn.getAttribute('data-map-style') !== style);
+        });
+      }
+    }
+    setStyle(style);
+    var tgEl = $(toggleId);
+    if (tgEl) {
+      tgEl.querySelectorAll('[data-map-style]').forEach(function (btn) {
+        btn.addEventListener('click', function () { setStyle(btn.getAttribute('data-map-style')); });
+      });
+    }
+    var line = L.polyline(points, { color: '#D94F1E', weight: 4, opacity: 0.9 }).addTo(detailMap);
+    L.circleMarker(points[0], { radius: 6, color: '#fff', weight: 2, fillColor: '#2E7D4F', fillOpacity: 1 }).addTo(detailMap);
+    L.circleMarker(points[points.length - 1], { radius: 6, color: '#fff', weight: 2, fillColor: '#23201D', fillOpacity: 1 }).addTo(detailMap);
+    detailMap.fitBounds(line.getBounds(), { padding: [24, 24] });
+    setTimeout(function () { if (detailMap) { detailMap.invalidateSize(); detailMap.fitBounds(line.getBounds(), { padding: [24, 24] }); } }, 220);
+  }
+  function detailMapHtml(points) {
+    if (!points || points.length < 2) return '<p style="color:var(--muted)">Tidak ada titik rute.</p>';
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:.85rem 0 .45rem">' +
+      '<span style="font-size:.82rem;font-weight:700;color:var(--muted)">Peta Rute</span>' +
+      '<div id="detail-map-style-toggle" style="display:flex;gap:.35rem">' +
+      '<button type="button" class="btn small" data-map-style="mapbox">Mapbox</button>' +
+      '<button type="button" class="btn small secondary" data-map-style="satellite">Satelit</button>' +
+      '</div></div>' +
+      '<div id="detail-map" style="height:260px;border-radius:12px;border:1px solid var(--border);overflow:hidden"></div>' +
+      '<p class="sample-note" style="margin-top:.45rem">Garis rute dilihat dari atas · hijau = mulai, hitam = selesai.</p>';
+  }
   function openDetail(id) {
     var drawer = $('drawer');
     drawer.classList.add('open');
@@ -453,7 +519,8 @@
         '<div class="stat"><div class="label">Kecepatan maks</div><div class="value">' + km(a.max_speed_kmh) + ' <small>km/j</small></div></div>' +
         '<div class="stat"><div class="label">Kalori</div><div class="value">' + num(a.calories) + ' <small>kkal</small></div></div>' +
         '<div class="stat"><div class="label">Kenaikan elevasi</div><div class="value">' + num(a.elevation_gain_m) + ' <small>m</small></div></div>' +
-        '</div>' + routeSvg(a.route_points);
+        '</div>' + detailMapHtml(a.route_points);
+      renderDetailMap('detail-map', 'detail-map-style-toggle', a.route_points);
     }).catch(function () {
       $('drawer-content').innerHTML = '<div class="loading">Gagal memuat detail dari API.</div>';
     });
