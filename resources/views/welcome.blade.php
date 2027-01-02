@@ -981,6 +981,6 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
   </div>
   <div class="toast" id="toast" role="status"></div>
 
-<script src="{{ asset('js/welcome.js') }}"></script>
+<script src="{{ asset('js/welcome.js') }}?v={{ @filemtime(public_path('js/welcome.js')) ?: 2 }}"></script>
 </body>
 </html>

@@ -180,6 +180,6 @@
     };
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ asset('js/user-dashboard.js') }}"></script>
+<script src="{{ asset('js/user-dashboard.js') }}?v={{ @filemtime(public_path('js/user-dashboard.js')) ?: 2 }}"></script>
 </body>
 </html>
