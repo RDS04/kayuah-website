@@ -190,22 +190,22 @@ Route::post('/feedback-apk', function (Request $request) {
             'message' => $data['message'],
         ],
     ], 201);
-})->middleware('throttle:5,1')->name('apk.feedback');
+})->middleware('throttle:3,10')->name('apk.feedback');
 
 // Splash animasi KAYUAH + login user biasa & admin
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::get('/sso-login', [AuthController::class, 'ssoLogin'])->middleware('throttle:20,1')->name('sso.login');
-Route::post('/auth/google', [AuthController::class, 'googleLogin'])->middleware('throttle:10,1')->name('auth.google');
+Route::post('/auth/google', [AuthController::class, 'googleLogin'])->middleware('throttle:5,1')->name('auth.google');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Login & registrasi khusus admin
 Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])->name('admin.login');
-Route::post('/admin/login', [AuthController::class, 'adminLogin'])->middleware('throttle:10,1')->name('admin.login.post');
+Route::post('/admin/login', [AuthController::class, 'adminLogin'])->middleware('throttle:5,1')->name('admin.login.post');
 Route::get('/admin/register', [AuthController::class, 'showAdminRegister'])->name('admin.register');
-Route::post('/admin/register', [AuthController::class, 'adminRegister'])->middleware('throttle:10,1')->name('admin.register.post');
+Route::post('/admin/register', [AuthController::class, 'adminRegister'])->middleware('throttle:5,1')->name('admin.register.post');
 
 // Lupa kata sandi: UI saja untuk saat ini (pengiriman email belum diaktifkan).
 Route::get('/lupa-kata-sandi', fn () => view('auth.forgot'))->name('password.request');

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 | Autentikasi token: Laravel Sanctum (header Authorization: Bearer ...).
 */
 
-Route::middleware('throttle:10,1')->group(function () {
+Route::middleware('throttle:5,1')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login']);
     Route::post('/signup', [MobileApiController::class, 'signup']);
@@ -25,7 +25,7 @@ Route::middleware('throttle:10,1')->group(function () {
 Route::get('/auth/google/callback', [MobileApiController::class, 'googleCallback']);
 Route::get('/auth/google/status', [MobileApiController::class, 'googleStatus'])->middleware('throttle:60,1');
 
-Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::post('/logout', [MobileApiController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);

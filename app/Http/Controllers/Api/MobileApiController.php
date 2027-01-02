@@ -482,7 +482,7 @@ class MobileApiController extends Controller
         $followersCount = DB::table('user_follows')->where('following_id', $userId)->count();
 
         $otherUsers = DB::select(
-            "SELECT u.id, u.name, u.email,
+            "SELECT u.id, u.name,
                 (SELECT COUNT(*) FROM user_follows uf1 WHERE uf1.following_id = u.id) AS followers_count,
                 (SELECT COUNT(*) FROM user_follows uf2 WHERE uf2.follower_id = u.id) AS following_count,
                 (SELECT COUNT(*) FROM activities a WHERE a.user_id = u.id) AS activities_count,
@@ -530,11 +530,23 @@ class MobileApiController extends Controller
 
         $followersRows = DB::table('user_follows as uf')
             ->join('users as u', 'u.id', '=', 'uf.follower_id')
-            ->select('u.id', 'u.name', 'u.email', 'uf.created_at as followed_at')
+            ->select('u.id', 'u.name', 'uf.created_at as followed_at')
             ->where('uf.following_id', $userId)
             ->orderByDesc('uf.created_at')
             ->limit(30)
             ->get();
+
+        $initialsOf = static function (?string $name): string {
+            $parts = preg_split('/\s+/', trim((string) $name)) ?: [];
+            $out = '';
+            foreach (array_slice($parts, 0, 2) as $p) {
+                if ($p !== '') {
+                    $out .= strtoupper(substr($p, 0, 1));
+                }
+            }
+
+            return $out !== '' ? $out : 'K';
+        };
 
         return response()->json([
             'ok' => true,
@@ -543,13 +555,13 @@ class MobileApiController extends Controller
             'followers' => $followersRows->map(fn ($f) => [
                 'id' => (int) $f->id,
                 'name' => $f->name,
-                'email' => $f->email,
+                'avatar' => $initialsOf($f->name),
                 'followedAt' => $f->followed_at ? Carbon::parse($f->followed_at)->toIso8601String() : null,
             ]),
             'users' => collect($otherUsers)->map(fn ($u) => [
                 'id' => (int) $u->id,
                 'name' => $u->name,
-                'email' => $u->email,
+                'avatar' => $initialsOf($u->name),
                 'favoriteSport' => $u->favorite_sport ?: 'Sepeda',
                 'followersCount' => (int) $u->followers_count,
                 'followingCount' => (int) $u->following_count,
@@ -586,12 +598,11 @@ class MobileApiController extends Controller
 
             $follower = User::find($followerId);
             $followerName = $follower?->name ?: 'Pengguna Kayuah';
-            $followerEmail = $follower?->email ?: '';
             DB::table('user_messages')->insert([
                 'user_id' => $followingId,
                 'type' => 'follow',
                 'title' => "{$followerName} mengikuti akunmu",
-                'body' => "{$followerName}".($followerEmail ? " ({$followerEmail})" : '').' mulai mengikuti akun KAYUAH kamu.',
+                'body' => "{$followerName} mulai mengikuti akun KAYUAH kamu.",
                 'is_read' => false,
                 'created_at' => now(),
             ]);
