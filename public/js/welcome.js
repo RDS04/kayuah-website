@@ -826,15 +826,15 @@
         function paintStars(val, commit) {
           if (commit !== false) {
             fbRatingInput.value = String(val);
-            if (fbRatingText) fbRatingText.textContent = val + " / 5 Bintang";
           }
+          if (fbRatingText) fbRatingText.textContent = val + " / 5 Rating";
           fbStars.forEach(function (btn) {
             var n = Number(btn.getAttribute("data-star"));
             var active = n <= val;
-            btn.style.color = active ? "#D94F1E" : "#9CA39D";
-            btn.style.borderColor = active ? "#D94F1E" : "#D6DCD7";
-            btn.style.background = active ? "rgba(217,79,30,0.12)" : "#F2F4F2";
-            btn.textContent = active ? "★" : "☆";
+            btn.style.color = active ? "#D94F1E" : "#C6CBC7";
+            btn.style.background = "transparent";
+            btn.style.border = "0";
+            btn.textContent = "★";
           });
         }
         paintStars(5, true);

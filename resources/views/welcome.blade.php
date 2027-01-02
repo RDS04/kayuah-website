@@ -792,11 +792,11 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
             <span style="font-weight:700;font-size:.95rem">Rating:</span>
             <div id="fbStars" role="radiogroup" aria-label="Pilih rating 1 sampai 5 bintang" style="display:inline-flex;gap:6px">
               @for ($s = 1; $s <= 5; $s++)
-                <button type="button" data-star="{{ $s }}" aria-label="{{ $s }} bintang" style="background:rgba(217,79,30,0.12);border:2px solid #D94F1E;border-radius:6px;padding:6px 11px;font-size:1.3rem;line-height:1;color:#D94F1E;transition:all .15s">★</button>
+                <button type="button" data-star="{{ $s }}" aria-label="{{ $s }} bintang" style="background:transparent;border:0;padding:2px 4px;font-size:1.65rem;line-height:1;color:#D94F1E;cursor:pointer;transition:color .15s,transform .12s">★</button>
               @endfor
             </div>
             <input type="hidden" name="rating" id="fbRating" value="5">
-            <span id="fbRatingText" style="font-size:.9rem;color:var(--muted);font-weight:600">5 / 5 Bintang</span>
+            <span id="fbRatingText" style="font-size:.92rem;color:var(--muted);font-weight:700">5 / 5 Rating</span>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
             <input type="text" name="name" id="fbName" placeholder="Nama kamu" required style="width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit">
