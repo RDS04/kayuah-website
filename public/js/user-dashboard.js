@@ -121,7 +121,7 @@
         maxZoom: 19
       });
       if (token) {
-        var mbLayer = L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(token), {
+        var mbLayer = L.tileLayer('https://api.mapbox.com/styles/v1/pirex/c1rm0b9glfmepntk9voqs5tjm/tiles/256/{z}/{x}/{y}@2x?access_token=' + encodeURIComponent(token), {
           attribution: '© Mapbox © OpenStreetMap contributors',
           maxZoom: 19
         });
