@@ -467,17 +467,51 @@ class MobileApiController extends Controller
         $followersCount = DB::table('user_follows')->where('following_id', $userId)->count();
 
         $otherUsers = DB::select(
-            'SELECT u.id, u.name, u.email,
+            "SELECT u.id, u.name, u.email,
                 (SELECT COUNT(*) FROM user_follows uf1 WHERE uf1.following_id = u.id) AS followers_count,
                 (SELECT COUNT(*) FROM user_follows uf2 WHERE uf2.follower_id = u.id) AS following_count,
                 (SELECT COUNT(*) FROM activities a WHERE a.user_id = u.id) AS activities_count,
+                (SELECT a2.sport_type FROM activities a2 WHERE a2.user_id = u.id ORDER BY a2.start_time DESC LIMIT 1) AS favorite_sport,
                 EXISTS(SELECT 1 FROM user_follows uf3 WHERE uf3.follower_id = ? AND uf3.following_id = u.id) AS is_following
              FROM users u
              WHERE u.id != ?
-             ORDER BY activities_count DESC, u.id DESC
-             LIMIT 50',
+               AND (u.role IS NULL OR u.role = 'user')
+               AND u.email NOT LIKE '%contoh@kayuh.id'
+               AND u.email != 'user@kayuh.id'
+             ORDER BY u.id DESC
+             LIMIT 50",
             [$userId, $userId]
         );
+
+        $userIds = collect($otherUsers)->pluck('id')->all();
+        $recentActivitiesByUser = [];
+        if (! empty($userIds)) {
+            $actRows = DB::table('activities')
+                ->whereIn('user_id', $userIds)
+                ->orderByDesc('start_time')
+                ->limit(150)
+                ->get();
+            foreach ($actRows as $act) {
+                $uid = (int) $act->user_id;
+                if (count($recentActivitiesByUser[$uid] ?? []) >= 5) {
+                    continue;
+                }
+                $recentActivitiesByUser[$uid][] = [
+                    'id' => (int) $act->id,
+                    'title' => $act->title,
+                    'sport_type' => $act->sport_type,
+                    'start_time' => $act->start_time ? Carbon::parse($act->start_time)->toIso8601String() : null,
+                    'duration_seconds' => (int) $act->duration_seconds,
+                    'distance_meters' => (float) $act->distance_meters,
+                    'avg_speed_kmh' => (float) $act->avg_speed_kmh,
+                    'max_speed_kmh' => (float) $act->max_speed_kmh,
+                    'elevation_gain_meters' => (float) $act->elevation_gain_meters,
+                    'stopped_seconds' => (int) $act->stopped_seconds,
+                    'source' => $act->source,
+                    'points_json' => $act->points_json,
+                ];
+            }
+        }
 
         $followersRows = DB::table('user_follows as uf')
             ->join('users as u', 'u.id', '=', 'uf.follower_id')
@@ -501,10 +535,12 @@ class MobileApiController extends Controller
                 'id' => (int) $u->id,
                 'name' => $u->name,
                 'email' => $u->email,
+                'favoriteSport' => $u->favorite_sport ?: 'Sepeda',
                 'followersCount' => (int) $u->followers_count,
                 'followingCount' => (int) $u->following_count,
                 'activitiesCount' => (int) $u->activities_count,
                 'isFollowing' => (bool) $u->is_following,
+                'activities' => $recentActivitiesByUser[(int) $u->id] ?? [],
             ]),
         ]);
     }
