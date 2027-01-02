@@ -4,7 +4,7 @@
   --shadow:0 6px 24px rgba(35,32,29,.07);
 }
 *{box-sizing:border-box}
-html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--asphalt)}
 a{color:var(--orange);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -77,10 +77,10 @@ input,select{font:inherit}
 .replay button:hover{color:var(--orange)}
 
 /* ---------- Dashboard ---------- */
-.shell{display:grid;grid-template-columns:268px 1fr;min-height:100vh;transition:grid-template-columns .24s cubic-bezier(.22,1,.36,1)}
+.shell{display:grid;grid-template-columns:268px 1fr;height:100vh;overflow:hidden;transition:grid-template-columns .24s cubic-bezier(.22,1,.36,1)}
 .shell.is-collapsed{grid-template-columns:78px 1fr}
 .sidebar-backdrop{display:none}
-.sidebar{background:linear-gradient(180deg,#141815 0%,#1B211C 58%,#131714 100%);color:#ECE8E1;border-right:1px solid rgba(255,255,255,.08);padding:1.1rem .85rem;display:flex;flex-direction:column;gap:.45rem;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent;box-shadow:6px 0 28px rgba(18,24,20,.14)}
+.sidebar{background:linear-gradient(180deg,#141815 0%,#1B211C 58%,#131714 100%);color:#ECE8E1;border-right:1px solid rgba(255,255,255,.08);padding:1.1rem .85rem;display:flex;flex-direction:column;gap:.45rem;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent;box-shadow:6px 0 28px rgba(18,24,20,.14)}
 .sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.15rem .3rem .9rem;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:.35rem}
 .sidebar-brand{display:flex;align-items:center;gap:.45rem;min-width:0}
 .sidebar .logo{padding:0;white-space:nowrap;overflow:hidden;color:#fff}
@@ -124,7 +124,7 @@ input,select{font:inherit}
 .shell.is-collapsed .nav-item:hover{transform:none}
 .shell.is-collapsed .nav-item.active::before{display:none}
 .shell.is-collapsed .api-status{justify-content:center;padding:.65rem;width:46px}
-.main{padding:1.6rem 2rem 3rem;min-width:0}
+.main{padding:1.6rem 2rem 3rem;min-width:0;height:100vh;overflow-y:auto;overflow-x:hidden}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.4rem;flex-wrap:wrap}
 .topbar-left{display:flex;align-items:center;gap:.8rem;min-width:0}
 .topbar h1{margin:0;font-size:1.55rem}
@@ -204,7 +204,7 @@ pre{background:#23201D;color:#F5EFE6;border-radius:10px;padding:1rem;overflow:au
   .auth-panel{min-height:100dvh;padding:1rem .9rem;align-items:center}
   .auth-card{width:100%;max-width:420px;margin:0 auto;padding:1.45rem 1.15rem;border-radius:18px}
   .auth-card .logo{display:inline-flex}
-  .shell,.shell.is-collapsed{grid-template-columns:1fr}
+  .shell,.shell.is-collapsed{grid-template-columns:1fr;height:auto;min-height:100dvh;overflow:visible}
   .sidebar-collapse{display:none}
   .sidebar-close,.menu-toggle{display:inline-flex}
   .sidebar-backdrop{display:block;position:fixed;inset:0;background:rgba(35,32,29,.45);backdrop-filter:blur(2px);z-index:70;opacity:0;pointer-events:none;transition:opacity .24s ease}
@@ -216,7 +216,7 @@ pre{background:#23201D;color:#F5EFE6;border-radius:10px;padding:1rem;overflow:au
   .shell.is-collapsed .sidebar-profile{justify-content:flex-start;padding:.65rem .7rem;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.07)}
   .shell.is-collapsed .nav-item{justify-content:flex-start;width:100%;padding:.68rem .75rem}
   .shell.is-collapsed .api-status{justify-content:flex-start;width:auto}
-  .main{padding:1rem .9rem 2.5rem}
+  .main{padding:1rem .9rem 2.5rem;height:auto;overflow:visible}
   .topbar{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.85rem .95rem;box-shadow:0 4px 16px rgba(24,22,19,.04);margin-bottom:1rem}
   .topbar h1{font-size:1.2rem}
   .topbar-user{width:100%;font-size:.82rem;padding-top:.45rem;border-top:1px dashed var(--border)}

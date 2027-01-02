@@ -240,7 +240,7 @@
             </div>
             <div class="panel">
                 <h3>Area Peta Offline yang Diunduh Pengguna</h3>
-                <div style="overflow:auto">
+                <div style="overflow:auto;max-height:68vh">
                     <table>
                         <thead><tr>
                             <th>Pengguna</th><th>Area Peta</th><th>Detail</th><th>Ukuran</th><th>Diunduh</th>
@@ -265,7 +265,7 @@
                         </select>
                     </label>
                 </div>
-                <div style="overflow:auto">
+                <div style="overflow:auto;max-height:68vh">
                     <table>
                         <thead><tr>
                             <th>Pengguna</th><th>Jenis</th><th>Judul</th><th>Pesan</th><th>Status</th><th>Waktu</th>
