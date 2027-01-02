@@ -18,7 +18,7 @@
                 <span class="auth-role-badge">AKUN KAYUAH</span>
             </div>
             <h2>Masuk</h2>
-            <p class="sub">Masuk sebagai admin atau pengguna KAYUAH.</p>
+            <p class="sub">Gunakan akun yang terdaftar di APK KAYUAH.</p>
 
             @if (session('status'))<div class="alert">{{ session('status') }}</div>@endif
 
