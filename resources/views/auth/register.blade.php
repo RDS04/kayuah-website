@@ -2,6 +2,7 @@
 <html lang="id">
 <head>@include('partials.head', ['title' => 'Daftar'])</head>
 <body>
+@include('partials.splash')
 <div class="auth-wrap">
     @include('partials.auth-hero', [
         'badge' => 'GABUNG KOMUNITAS KAYUAH',

@@ -22,6 +22,7 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
 <link rel="stylesheet" href="{{ asset('css/landing/welcome-5.css') }}">
 </head>
 <body>
+@include('partials.splash')
 
   <!-- ============ NAVBAR ============ -->
   <header class="nav">
