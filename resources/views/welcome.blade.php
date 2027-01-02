@@ -781,6 +781,34 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
           </div>
         </article>
       </div>
+
+      <div class="reveal" style="margin-top:36px;background:var(--card);border:2px solid var(--ink);box-shadow:10px 10px 0 var(--orange);padding:26px 24px">
+        <span class="tag">Rating &amp; Masukan APK</span>
+        <h3 style="font-size:1.55rem;margin:8px 0 6px">Beri rating &amp; pesan untuk KAYUAH</h3>
+        <p style="color:var(--muted);margin-bottom:18px">Sudah mencoba APK KAYUAH? Kirim rating dan saranmu agar aplikasi terus berkembang.</p>
+        <form id="apkFeedbackForm" style="display:grid;gap:14px">
+          @csrf
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="font-weight:700;font-size:.95rem">Rating:</span>
+            <div id="fbStars" role="radiogroup" aria-label="Pilih rating 1 sampai 5 bintang" style="display:inline-flex;gap:6px">
+              @for ($s = 1; $s <= 5; $s++)
+                <button type="button" data-star="{{ $s }}" aria-label="{{ $s }} bintang" style="background:none;border:2px solid var(--line);border-radius:4px;padding:4px 10px;font-size:1.25rem;line-height:1;color:#D94F1E">★</button>
+              @endfor
+            </div>
+            <input type="hidden" name="rating" id="fbRating" value="5">
+            <span id="fbRatingText" style="font-size:.9rem;color:var(--muted);font-weight:600">5 / 5 Bintang</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+            <input type="text" name="name" id="fbName" placeholder="Nama kamu" required style="width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit">
+            <input type="text" name="city" id="fbCity" placeholder="Kota / Komunitas (opsional)" style="width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit">
+          </div>
+          <textarea name="message" id="fbMessage" rows="3" placeholder="Tulis pesan, kesan, atau saran untuk APK KAYUAH…" required style="width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical"></textarea>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <button type="submit" class="btn btn-orange" id="fbSubmit">Kirim Rating &amp; Pesan</button>
+            <span id="fbStatus" style="font-size:.92rem;font-weight:600"></span>
+          </div>
+        </form>
+      </div>
     </div>
   </section>
 

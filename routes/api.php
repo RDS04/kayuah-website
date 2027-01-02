@@ -56,5 +56,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/landing-slides', [AdminController::class, 'landingSlides']);
         Route::post('/landing-slides', [AdminController::class, 'storeLandingSlide']);
         Route::delete('/landing-slides/{id}', [AdminController::class, 'destroyLandingSlide']);
+        Route::get('/feedbacks', [AdminController::class, 'feedbacks']);
+        Route::delete('/feedbacks/{id}', [AdminController::class, 'destroyFeedback']);
     });
 });

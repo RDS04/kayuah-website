@@ -79,6 +79,12 @@
                 </svg>
                 <span class="nav-label">Galeri Landing</span>
             </button>
+            <button class="nav-item" data-section="ulasan" title="Rating &amp; Ulasan APK">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                <span class="nav-label">Rating &amp; Ulasan</span>
+            </button>
             <div class="sidebar-group" aria-hidden="true" style="margin-top:.55rem">Sistem</div>
             <button class="nav-item" data-section="api" title="API">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -318,6 +324,40 @@
                 <div class="panel">
                     <h3>Daftar Foto Landing Page</h3>
                     <div id="galeri-list"><div class="loading">Memuat galeri…</div></div>
+                </div>
+            </div>
+        </section>
+
+        {{-- RATING & ULASAN APK --}}
+        <section class="section" id="section-ulasan">
+            <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(200px,260px));margin-bottom:1rem">
+                <div class="stat"><div class="label">Rata-rata Rating</div><div class="value" id="fb-avg-rating">–</div></div>
+                <div class="stat"><div class="label">Total Ulasan</div><div class="value" id="fb-total-count">–</div></div>
+            </div>
+            <div class="panel">
+                <div class="head" style="flex-wrap:wrap;gap:.8rem">
+                    <h3>Rating &amp; Masukan APK dari Landing Page</h3>
+                </div>
+                <div class="filters" style="margin-bottom:1rem;box-shadow:none">
+                    <input type="search" id="f-fb-search" placeholder="Cari nama, kota, atau isi ulasan…">
+                    <label>Rating
+                        <select id="f-fb-rating">
+                            <option value="">Semua rating</option>
+                            <option value="5">5 Bintang (★★★★★)</option>
+                            <option value="4">4 Bintang (★★★★)</option>
+                            <option value="3">3 Bintang (★★★)</option>
+                            <option value="2">2 Bintang (★★)</option>
+                            <option value="1">1 Bintang (★)</option>
+                        </select>
+                    </label>
+                </div>
+                <div style="overflow:auto;max-height:64vh">
+                    <table>
+                        <thead><tr>
+                            <th>Pengirim</th><th>Kota / Komunitas</th><th>Rating</th><th>Pesan / Masukan</th><th>Waktu</th><th>Aksi</th>
+                        </tr></thead>
+                        <tbody id="feedbacks-body"><tr><td colspan="6" class="loading">Memuat ulasan…</td></tr></tbody>
+                    </table>
                 </div>
             </div>
         </section>

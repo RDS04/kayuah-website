@@ -99,7 +99,7 @@
   });
 
   var titles = { ringkasan: 'Ringkasan', aktivitas: 'Aktivitas', pengguna: 'Pengguna',
-                 peta: 'Peta / Rute', notifikasi: 'Notifikasi', galeri: 'Galeri Landing', api: 'API', pengaturan: 'Pengaturan' };
+                 peta: 'Peta / Rute', notifikasi: 'Notifikasi', galeri: 'Galeri Landing', ulasan: 'Rating & Ulasan', api: 'API', pengaturan: 'Pengaturan' };
   document.querySelectorAll('.nav-item[data-section]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       document.querySelectorAll('.nav-item[data-section]').forEach(function (b) { b.classList.remove('active'); });
@@ -108,11 +108,12 @@
       document.querySelectorAll('.section').forEach(function (s) { s.classList.remove('active'); });
       $('section-' + name).classList.add('active');
       $('page-title').textContent = titles[name];
-      $('filters').style.display = (name === 'api' || name === 'pengaturan' || name === 'galeri') ? 'none' : '';
+      $('filters').style.display = (name === 'api' || name === 'pengaturan' || name === 'galeri' || name === 'ulasan') ? 'none' : '';
       if (name === 'peta') { loadMap(); loadOfflineMaps(); }
       if (name === 'pengguna') loadUsers();
       if (name === 'notifikasi') loadMessages();
       if (name === 'galeri') loadLandingSlides();
+      if (name === 'ulasan') loadFeedbacks();
       if (mobileMq.matches) closeMobileDrawer(false);
     });
   });
@@ -534,6 +535,45 @@
       });
     });
   }
+
+  /* ---------- Rating & Ulasan APK ---------- */
+  function loadFeedbacks() {
+    var p = new URLSearchParams({ per_page: '100' });
+    var r = $('f-fb-rating') ? $('f-fb-rating').value : '';
+    var q = $('f-fb-search') ? $('f-fb-search').value.trim() : '';
+    if (r) p.set('rating', r);
+    if (q) p.set('search', q);
+    return api('/admin/feedbacks?' + p.toString()).then(function (res) {
+      if ($('fb-avg-rating')) $('fb-avg-rating').innerHTML = (res.avg_rating || 0) + ' <small>★</small>';
+      if ($('fb-total-count')) $('fb-total-count').textContent = num(res.total_count || 0);
+      var rows = res.data || [];
+      $('feedbacks-body').innerHTML = rows.length ? rows.map(function (f) {
+        var stars = '★'.repeat(Number(f.rating || 0)) + '☆'.repeat(Math.max(0, 5 - Number(f.rating || 0)));
+        return '<tr><td><b>' + esc(f.name) + '</b></td>' +
+          '<td>' + esc(f.city || '–') + '</td>' +
+          '<td style="color:var(--orange);font-weight:700;white-space:nowrap">' + stars + '</td>' +
+          '<td>' + esc(f.message) + '</td>' +
+          '<td>' + dateTime(f.created_at) + '</td>' +
+          '<td><button type="button" class="btn small secondary" data-del-fb="' + f.id + '" style="color:#B3261E;border-color:#F3C6C2">Hapus</button></td></tr>';
+      }).join('') : '<tr><td colspan="6" class="loading">Belum ada rating atau ulasan.</td></tr>';
+
+      $('feedbacks-body').querySelectorAll('[data-del-fb]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-del-fb');
+          fetch(API + '/admin/feedbacks/' + encodeURIComponent(id), {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/json' }
+          }).then(function () { loadFeedbacks(); });
+        });
+      });
+    });
+  }
+  var fbTimer = null;
+  if ($('f-fb-rating')) $('f-fb-rating').addEventListener('change', loadFeedbacks);
+  if ($('f-fb-search')) $('f-fb-search').addEventListener('input', function () {
+    clearTimeout(fbTimer);
+    fbTimer = setTimeout(loadFeedbacks, 220);
+  });
 
   /* ---------- Dokumentasi endpoint ---------- */
   var endpoints = [

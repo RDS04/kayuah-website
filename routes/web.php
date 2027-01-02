@@ -49,6 +49,31 @@ Route::get('/unduh-apk', function () use ($incrementSiteMetric) {
     ]);
 })->name('apk.download');
 
+// Kirim rating & pesan untuk APK KAYUAH dari landing page
+Route::post('/feedback-apk', function (Request $request) {
+    $data = $request->validate([
+        'name' => ['required', 'string', 'max:120'],
+        'city' => ['nullable', 'string', 'max:120'],
+        'rating' => ['required', 'integer', 'min:1', 'max:5'],
+        'message' => ['required', 'string', 'max:1000'],
+    ], [
+        'name.required' => 'Nama wajib diisi.',
+        'rating.required' => 'Rating wajib dipilih.',
+        'message.required' => 'Pesan atau ulasan wajib diisi.',
+    ]);
+
+    DB::table('app_feedbacks')->insert([
+        'name' => $data['name'],
+        'city' => $data['city'] ?? '',
+        'rating' => (int) $data['rating'],
+        'message' => $data['message'],
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    return response()->json(['ok' => true, 'message' => 'Terima kasih! Rating dan masukanmu sudah tersimpan.'], 201);
+})->name('apk.feedback');
+
 // Splash animasi KAYUAH + login user biasa & admin
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);

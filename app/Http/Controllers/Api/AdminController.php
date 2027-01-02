@@ -332,6 +332,50 @@ class AdminController extends Controller
         return response()->json(['message' => 'Slide landing dihapus.']);
     }
 
+    /** Daftar rating & pesan masukan untuk APK dari landing page. */
+    public function feedbacks(Request $request): JsonResponse
+    {
+        $query = DB::table('app_feedbacks');
+
+        $rating = (int) $request->query('rating', 0);
+        if ($rating >= 1 && $rating <= 5) {
+            $query->where('rating', $rating);
+        }
+
+        if ($search = trim((string) $request->query('search', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('city', 'like', "%{$search}%")
+                    ->orWhere('message', 'like', "%{$search}%");
+            });
+        }
+
+        $stats = DB::table('app_feedbacks')
+            ->selectRaw('COUNT(*) as total_count, COALESCE(AVG(rating), 0) as avg_rating')
+            ->first();
+
+        $paginator = $query->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(min((int) $request->query('per_page', 50), 100));
+
+        return response()->json([
+            'data' => $paginator->items(),
+            'total_count' => (int) ($stats->total_count ?? 0),
+            'avg_rating' => round((float) ($stats->avg_rating ?? 0), 1),
+        ]);
+    }
+
+    /** Hapus rating/ulasan tertentu. */
+    public function destroyFeedback(int $id): JsonResponse
+    {
+        $deleted = DB::table('app_feedbacks')->where('id', $id)->delete();
+        if (! $deleted) {
+            return response()->json(['message' => 'Ulasan tidak ditemukan.'], 404);
+        }
+
+        return response()->json(['message' => 'Ulasan dihapus.']);
+    }
+
     /** Ekspor CSV aktivitas sesuai filter yang sama. */
     public function exportCsv(Request $request): StreamedResponse
     {

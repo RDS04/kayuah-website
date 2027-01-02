@@ -814,6 +814,64 @@
         }
       });
 
+      /* Form Rating & Masukan APK */
+      var fbForm = $("#apkFeedbackForm");
+      if (fbForm) {
+        var fbStars = $$("#fbStars [data-star]");
+        var fbRatingInput = $("#fbRating");
+        var fbRatingText = $("#fbRatingText");
+        var fbStatus = $("#fbStatus");
+        var fbSubmit = $("#fbSubmit");
+
+        function paintStars(val) {
+          fbRatingInput.value = String(val);
+          if (fbRatingText) fbRatingText.textContent = val + " / 5 Bintang";
+          fbStars.forEach(function (btn) {
+            var n = Number(btn.getAttribute("data-star"));
+            btn.style.color = n <= val ? "#D94F1E" : "#B8C0B9";
+            btn.style.borderColor = n <= val ? "#D94F1E" : "var(--line)";
+            btn.style.background = n <= val ? "rgba(217,79,30,0.08)" : "transparent";
+          });
+        }
+        paintStars(5);
+        fbStars.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            paintStars(Number(btn.getAttribute("data-star")));
+          });
+        });
+
+        fbForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          fbSubmit.disabled = true;
+          fbStatus.textContent = "Mengirim…";
+          fbStatus.style.color = "var(--muted)";
+          var fd = new FormData(fbForm);
+          fetch("/feedback-apk", {
+            method: "POST",
+            headers: { "Accept": "application/json" },
+            body: fd
+          }).then(function (r) {
+            return r.json().then(function (d) { return { ok: r.ok, data: d }; });
+          }).then(function (res) {
+            fbSubmit.disabled = false;
+            if (!res.ok) {
+              fbStatus.textContent = res.data.message || "Gagal mengirim ulasan.";
+              fbStatus.style.color = "#B3261E";
+              return;
+            }
+            fbForm.reset();
+            paintStars(5);
+            fbStatus.textContent = res.data.message || "Terima kasih atas ratingnya!";
+            fbStatus.style.color = "var(--green)";
+            toast("Rating & masukanmu untuk KAYUAH sudah terkirim!");
+          }).catch(function () {
+            fbSubmit.disabled = false;
+            fbStatus.textContent = "Gagal terhubung ke server.";
+            fbStatus.style.color = "#B3261E";
+          });
+        });
+      }
+
       /* ---------- FAQ ---------- */
       var FAQS = [
         {
