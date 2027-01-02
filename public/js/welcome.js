@@ -804,6 +804,9 @@
         } else if (connectState === "on") {
           connectState = "off";
           devSec.classList.remove("connected", "jejak-ready", "connecting");
+          if (jejakTitle) jejakTitle.textContent = "TERPUTUS";
+          if (jejakSub) jejakSub.textContent = "BT Tidak Terhubung";
+          if (jejakIcon) jejakIcon.innerHTML = '<path d="m7 7 10 10-5 5V2l5 5L7 17"/><line x1="4" y1="4" x2="20" y2="20"/>';
           connectStatus.textContent = "Perangkat belum terhubung (simulasi)";
           connectInfo.classList.remove("show");
           connectBtn.textContent = "Hubungkan (Simulasi)";

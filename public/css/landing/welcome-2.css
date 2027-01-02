@@ -986,16 +986,28 @@
 
     .price .amount {
 
-.jejak-overlay{position:absolute;inset:0;z-index:12;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0E141B;color:#fff;text-align:center;padding:20px;transition:background .3s ease}
-.device-sec.connecting .jejak-overlay,.device-sec.jejak-ready .jejak-overlay{display:flex}
-.device-sec.jejak-ready .jejak-overlay{background:#0D2319}
-.jejak-ring{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:rgba(0,210,255,.14);border:2.5px solid rgba(0,210,255,.7);color:#00D2FF;animation:jejakPulse 1.2s ease-in-out infinite}
-.device-sec.jejak-ready .jejak-ring{background:rgba(30,122,76,.22);border-color:#35C26E;color:#35C26E;animation:none}
-.jejak-overlay b{font-size:1.15rem;letter-spacing:.08em}
-.jejak-overlay span{font-size:.82rem;color:rgba(255,255,255,.7);font-weight:600}
-.device-sec.jejak-ready .jejak-overlay span{color:#35C26E}
+.device-front,.device-back{background:linear-gradient(155deg,#E25A27 0%,#D94F1E 58%,#B83F14 100%)!important;border:3px solid #9E330D!important;border-radius:28px!important;padding:16px!important;box-shadow:0 12px 0 #9E330D,0 26px 46px rgba(0,0,0,.45)!important}
+.device-back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff!important}
+.jejak-bezel{position:relative;width:100%;height:100%;background:#15181E;border-radius:20px;padding:14px 10px 10px;display:flex;flex-direction:column}
+.jejak-led{position:absolute;top:7px;right:16px;width:7px;height:7px;border-radius:50%;background:#FF7A45;box-shadow:0 0 8px rgba(255,122,69,.7)}
+.device-sec.connecting .jejak-led{background:#00D2FF;box-shadow:0 0 10px #00D2FF}
+.device-sec.jejak-ready .jejak-led,.device-sec.connected .jejak-led{background:#35C26E;box-shadow:0 0 10px #35C26E}
+.jejak-screen{position:relative;flex:1;background:#0E141B;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.jejak-state-view{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;color:#fff;width:100%;height:100%;transition:background .3s ease}
+.jejak-ring{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:rgba(255,122,69,.15);border:2.5px solid rgba(255,122,69,.7);color:#FF7A45}
+.device-sec.connecting .jejak-ring{background:rgba(0,210,255,.15);border-color:#00D2FF;color:#00D2FF;animation:jejakPulse 1.2s ease-in-out infinite}
+.device-sec.jejak-ready .jejak-state-view{background:#0D2319}
+.device-sec.jejak-ready .jejak-ring{background:rgba(53,194,110,.2);border-color:#35C26E;color:#35C26E;animation:none}
+.jejak-state-view b{font-size:1.35rem;letter-spacing:.08em;font-family:"Barlow",sans-serif}
+.jejak-state-view span{font-size:.86rem;color:rgba(255,255,255,.68);font-weight:600}
+.device-sec.jejak-ready .jejak-state-view span{color:#35C26E}
+.jejak-map-view{display:none;position:relative;width:100%;height:100%}
+.jejak-map-view svg{width:100%;height:100%;display:block}
+.device-sec.connected .jejak-state-view{display:none}
+.device-sec.connected .jejak-map-view{display:block}
+.jejak-map-pill{position:absolute;top:10px;left:10px;background:rgba(14,20,27,.84);color:#35C26E;font-size:.68rem;font-weight:800;letter-spacing:.08em;padding:4px 9px;border-radius:99px;border:1px solid rgba(53,194,110,.45)}
+.jejak-back-diamond{width:68px;height:68px;background:#fff;transform:rotate(45deg);border-radius:8px;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.22);margin-bottom:8px}
+.jejak-back-diamond svg{transform:rotate(-45deg);width:38px;height:38px}
+.device-back .back-name{font-size:1.55rem;font-weight:900;letter-spacing:.1em;color:#fff;margin-top:4px}
+.device-back .back-sub{font-size:.74rem;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.88)!important}
 @keyframes jejakPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(0,210,255,.4)}50%{transform:scale(1.06);box-shadow:0 0 0 14px rgba(0,210,255,0)}}
-.device-front{background:linear-gradient(155deg,#E05926 0%,#D94F1E 55%,#B83F14 100%)!important;border-color:#8F2F0D!important}
-.device-back{background:linear-gradient(155deg,#D94F1E 0%,#B83F14 100%)!important;color:#fff!important}
-.device-back .back-sub,.device-back .back-label{color:rgba(255,255,255,.88)!important}
-.device-back .back-label{background:rgba(18,24,20,.28)!important;border-color:rgba(255,255,255,.22)!important}

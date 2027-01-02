@@ -465,120 +465,57 @@ Route contoh ada di README-CARA-PASANG.md pada ZIP ini. --}}
 
           <div class="device-wrap">
             <div class="device-inner" id="deviceInner">
-              <!-- Depan (Tampilan APK KAYUAH) -->
+              <!-- Depan (JEJAK by Kayuah — persis APK) -->
               <div class="device-face device-front">
-                <div class="dev-top">
-                  <span class="dev-brand">KA<em>Y</em>UA<em>H</em></span>
-                  <span class="apk-speaker" aria-hidden="true"></span>
-                  <span class="dev-leds" aria-hidden="true">
-                    <span class="dev-led rec" title="Rekam"></span>
-                    <span class="dev-led gps-on" title="GPS"></span>
-                    <span class="dev-led bt" title="Bluetooth"></span>
-                  </span>
-                </div>
-                <div class="dev-screen">
-                  <div class="jejak-overlay" id="jejakOverlay" aria-hidden="true">
-                    <div class="jejak-ring">
-                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="jejakIcon">
-                        <path d="m7 7 10 10-5 5V2l5 5L7 17"/>
-                      </svg>
-                    </div>
-                    <b id="jejakTitle">MENCARI...</b>
-                    <span id="jejakSub">Bluetooth BLE</span>
-                  </div>
-                  <div class="dev-screen-bar"><span class="gps-txt">GPS ● TERKUNCI</span><span>06:24</span><span>87%</span></div>
-                  <div class="apk-appbar">
-                    <div class="apk-appbar-left">
-                      <span class="apk-diamond" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <circle cx="5.5" cy="17" r="3.4" /><circle cx="18.5" cy="17" r="3.4" />
-                          <path d="M5.5 17 9 9h6l3.5 8M9 9 8 6H6.2M15 9l-1.2-3H11M12.5 17 9 9" />
+                <div class="jejak-bezel">
+                  <span class="jejak-led" id="jejakLed" aria-hidden="true"></span>
+                  <div class="jejak-screen" id="jejakScreen">
+                    <!-- Layar status: TERPUTUS -> MENCARI... -> READY -->
+                    <div class="jejak-state-view" id="jejakStateView">
+                      <div class="jejak-ring" id="jejakRing">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="jejakIcon">
+                          <path d="m7 7 10 10-5 5V2l5 5L7 17"/>
+                          <line x1="4" y1="4" x2="20" y2="20" id="jejakSlash"/>
                         </svg>
-                      </span>
-                      <span>KA<em>Y</em>UA<em>H</em></span>
+                      </div>
+                      <b id="jejakTitle">TERPUTUS</b>
+                      <span id="jejakSub">BT Tidak Terhubung</span>
                     </div>
-                    <div class="apk-appbar-right">
-                      <span class="apk-msg-pill" aria-hidden="true">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-                        <i>3</i>
-                      </span>
-                      <span class="apk-dev-pill">JEJAK</span>
+
+                    <!-- Layar peta saat terhubung -->
+                    <div class="jejak-map-view" id="jejakMapView" aria-hidden="true">
+                      <svg viewBox="0 0 300 380" preserveAspectRatio="none">
+                        <rect width="300" height="380" fill="#103456" />
+                        <path d="M220 0 Q180 140 230 380" fill="none" stroke="#1D5C99" stroke-width="18" />
+                        <g stroke="#2E6EA6" stroke-width="3">
+                          <line x1="0" y1="85" x2="300" y2="115" />
+                          <line x1="0" y1="190" x2="300" y2="165" />
+                          <line x1="0" y1="285" x2="300" y2="260" />
+                          <line x1="85" y1="0" x2="115" y2="380" />
+                          <line x1="190" y1="0" x2="210" y2="380" />
+                        </g>
+                        <path d="M135 370 L135 260 L170 230 L170 175 L125 145 L125 85 L160 45" fill="none" stroke="#00D2FF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="150" cy="185" r="16" fill="rgba(30,107,241,0.32)" />
+                        <circle cx="150" cy="185" r="9" fill="#FFFFFF" />
+                        <circle cx="150" cy="185" r="6" fill="#1E6BF1" />
+                      </svg>
+                      <span class="jejak-map-pill">GPS ● TERKUNCI</span>
                     </div>
-                  </div>
-                  <div class="apk-modes" aria-hidden="true">
-                    <span class="apk-mode on">Sepeda</span>
-                    <span class="apk-mode">Lari</span>
-                    <span class="apk-mode">Jalan</span>
-                    <span class="apk-mode">Motor</span>
-                  </div>
-                  <div class="dev-map" aria-label="Layar aplikasi menampilkan peta offline dengan rute oranye">
-                    <svg viewBox="0 0 300 340" preserveAspectRatio="none" aria-hidden="true">
-                      <rect width="300" height="340" fill="#F3EEDF" />
-                      <path d="M0 250 Q60 228 84 276 T140 340 L0 340 Z" fill="#B9D9EE" />
-                      <path d="M205 0h95v110q-48 6-68-34T205 0Z" fill="#CBE3C8" />
-                      <g stroke="#FFFFFF" stroke-width="11" stroke-linecap="round">
-                        <path d="M-10 84 H310" />
-                        <path d="M64 -10 V350" />
-                        <path d="M-10 178 H310" />
-                        <path d="M176 -10 V350" />
-                        <path d="M-10 282 H310" />
-                      </g>
-                      <g stroke="#E4DCC4" stroke-width="2">
-                        <path d="M-10 84 H310" />
-                        <path d="M64 -10 V350" />
-                        <path d="M-10 178 H310" />
-                        <path d="M176 -10 V350" />
-                        <path d="M-10 282 H310" />
-                      </g>
-                      <path d="M150 332 C150 268 118 248 118 196 S150 120 150 84 S196 44 240 36" fill="none"
-                        stroke="#D94F1E" stroke-width="7" stroke-linecap="round" class="route-line" />
-                      <circle cx="150" cy="196" r="11" fill="#1668B4" stroke="#fff" stroke-width="4" />
-                      <path d="M150 176 L162 198 L150 192 L138 198 Z" fill="#121814" />
-                      <rect x="232" y="28" width="17" height="17" fill="#F2B705" stroke="#121814" stroke-width="3.5"
-                        transform="rotate(45 240 36)" />
-                      <g font-family="Barlow" font-size="12.5" font-weight="700" fill="#5A6660">
-                        <text x="16" y="306">Pantai Padang</text>
-                        <text x="186" y="168">Jl. Khatib Sulaiman</text>
-                        <text x="196" y="128">Gg. Mangga</text>
-                      </g>
-                    </svg>
-                    <div class="dev-turn"><small>Kemudian</small><b>&#8599; Belok ke Gg. Mangga</b></div>
-                    <span class="dev-rec-chip" id="devRecChip">● SIAP</span>
-                  </div>
-                  <div class="dev-stats">
-                    <div><b>12,47</b><span>Kilometer</span></div>
-                    <div><b>19,6</b><span>km/jam</span></div>
-                    <div><b>38:12</b><span>Waktu</span></div>
-                  </div>
-                  <div class="dev-btns">
-                    <button class="dev-btn" id="devBtnPage" type="button">Beranda</button>
-                    <button class="dev-btn rec" id="devBtnRec" type="button">&#9679; REKAM</button>
-                    <button class="dev-btn" id="devBtnMenu" type="button">Profil</button>
                   </div>
                 </div>
               </div>
 
-              <!-- Belakang -->
+              <!-- Belakang (JEJAK by Kayuah — persis APK) -->
               <div class="device-face device-back">
-                <div class="back-screws" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                <div class="back-diamond" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#D94F1E" stroke-width="1.7" stroke-linecap="round"
-                    stroke-linejoin="round">
+                <div class="jejak-back-diamond" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#D94F1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="5.5" cy="17" r="3.4" />
                     <circle cx="18.5" cy="17" r="3.4" />
                     <path d="M5.5 17 9 9h6l3.5 8M9 9 8 6H6.2M15 9l-1.2-3H11M12.5 17 9 9" />
                   </svg>
                 </div>
-                <div class="back-name">KA<em>Y</em>UA<em>H</em></div>
+                <div class="back-name">KAYUAH</div>
                 <div class="back-sub">JEJAK BY KAYUAH &middot; PADANG</div>
-                <div class="back-label">
-                  <b>PERANGKAT JEJAK BY KAYUAH</b><br>
-                  Peta&nbsp;&nbsp;&nbsp;: Offline SQLite &amp; Mapbox<br>
-                  GPS&nbsp;&nbsp;&nbsp;&nbsp;: Latar belakang aktif<br>
-                  Sync&nbsp;&nbsp;&nbsp;: MySQL &amp; BLE JEJAK<br>
-                  Mode&nbsp;&nbsp;&nbsp;: Sepeda &middot; Lari &middot; Jalan
-                </div>
-                <div class="back-mount" aria-hidden="true"></div>
               </div>
             </div>
           </div>
