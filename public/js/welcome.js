@@ -215,10 +215,10 @@
         unduh:
           '<span class="tag">Unduh aplikasi</span>' +
           '<h3 id="modalTitle">KAYUAH untuk Android</h3>' +
-          '<p>Versi Android adalah yang utama: rekam rute offline, peta Padang, dan target kalori harian. Ukuran unduhan ± 28 MB, Android 8.0 ke atas.</p>' +
-          '<ul><li>Gratis, tanpa kartu kredit</li><li>Mulai merekam tanpa wajib daftar</li><li>Peta offline diunduh terpisah sesuai area</li></ul>' +
-          '<button class="btn btn-orange" id="dlAppBtn">Unduh Sekarang (Simulasi)</button>' +
-          '<p style="margin-top:12px;font-size:.9rem">Ini preview UI/UX — tombol unduh belum terhubung ke toko aplikasi.</p>',
+          '<p>Versi Android siap dipasang: rekam rute offline, peta Padang, dan target kalori harian. Ukuran unduhan ± 55 MB, Android 8.0 ke atas.</p>' +
+          '<ul><li>Gratis, tanpa kartu kredit</li><li>Terhubung langsung ke akun web KAYUAH</li><li>Peta offline diunduh terpisah sesuai area</li></ul>' +
+          '<a class="btn btn-orange" id="dlAppBtn" href="/unduh-apk" download="kayuh-android.apk">Unduh APK Sekarang</a>' +
+          '<p style="margin-top:12px;font-size:.9rem">Izinkan pemasangan dari sumber tepercaya di Android bila diminta.</p>',
         premium:
           '<span class="tag">Premium · contoh</span>' +
           '<h3 id="modalTitle">KAYUAH Premium</h3>' +
@@ -244,7 +244,7 @@
             var dl = $("#dlAppBtn");
             if (dl) dl.addEventListener("click", function () {
               closeModal();
-              toast("Simulasi: unduhan KAYUAH dimulai. Di versi asli, berkas APK akan terunduh di sini.");
+              toast("Mengunduh KAYUAH Android (kayuh-android.apk)…");
             });
             var pr = $("#premiumBtn");
             if (pr) pr.addEventListener("click", function () {

@@ -7,6 +7,16 @@ use Illuminate\Support\Facades\Route;
 // Landing page KAYUAH
 Route::view('/', 'welcome')->name('welcome');
 
+// Unduh file APK Android KAYUAH
+Route::get('/unduh-apk', function () {
+    $path = public_path('downloads/kayuh-app.apk');
+    abort_unless(is_file($path), 404, 'File APK belum tersedia di server.');
+
+    return response()->download($path, 'kayuh-android.apk', [
+        'Content-Type' => 'application/vnd.android.package-archive',
+    ]);
+})->name('apk.download');
+
 // Splash animasi KAYUAH + login user biasa & admin
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
